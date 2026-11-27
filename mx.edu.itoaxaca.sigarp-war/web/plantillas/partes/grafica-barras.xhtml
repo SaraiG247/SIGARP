@@ -1,0 +1,16 @@
+<!-- Gráfica de barras horizontales. Parámetros: titulo, datos (lista de Conteo). -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets">
+    <div class="sg-tarjeta sg-grafica">
+        <h3>#{titulo}</h3>
+        <h:panelGroup layout="block" styleClass="sg-suave" rendered="#{empty datos}">Sin datos para estos filtros.</h:panelGroup>
+        <ui:repeat value="#{datos}" var="c">
+            <div class="sg-barra" title="#{c.etiqueta}: #{c.total} proyecto(s)">
+                <span class="sg-barra-etiqueta">#{c.etiqueta}</span>
+                <span class="sg-barra-pista"><span class="sg-barra-relleno" style="width: #{c.porcentaje}%;"></span></span>
+                <span class="sg-barra-valor">#{c.total}</span>
+            </div>
+        </ui:repeat>
+    </div>
+</ui:composition>

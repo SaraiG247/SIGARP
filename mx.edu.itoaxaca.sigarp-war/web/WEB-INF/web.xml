@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="6.0"
+         xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd">
+
+    <display-name>SIGARP</display-name>
+
+    <!-- ===================== JSF / PrimeFaces ===================== -->
+    <context-param>
+        <param-name>jakarta.faces.PROJECT_STAGE</param-name>
+        <!-- Production oculta los usuarios de prueba del login y los avisos internos de JSF -->
+        <param-value>Development</param-value>
+    </context-param>
+    <context-param>
+        <param-name>jakarta.faces.INTERPRET_EMPTY_STRING_SUBMITTED_VALUES_AS_NULL</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>primefaces.UPLOADER</param-name>
+        <param-value>native</param-value>
+    </context-param>
+    <context-param>
+        <param-name>jakarta.faces.FACELETS_SKIP_COMMENTS</param-name>
+        <param-value>true</param-value>
+    </context-param>
+
+    <!-- Dirección del sistema: con ella se arman los enlaces de los correos.
+         Cámbiala cuando el sistema se publique en otro servidor. -->
+    <context-param>
+        <param-name>sigarp.URL_BASE</param-name>
+        <param-value>http://localhost:8080/mx.edu.itoaxaca.sigarp-war</param-value>
+    </context-param>
+
+    <servlet>
+        <servlet-name>Faces Servlet</servlet-name>
+        <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+        <!-- Carga de archivos del expediente: hasta 50 MB por archivo -->
+        <multipart-config>
+            <max-file-size>52428800</max-file-size>
+            <max-request-size>62914560</max-request-size>
+            <file-size-threshold>1048576</file-size-threshold>
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </servlet-mapping>
+
+    <welcome-file-list>
+        <welcome-file>index.xhtml</welcome-file>
+    </welcome-file-list>
+
+    <!-- ===================== Seguridad por rol =====================
+         El mecanismo de login está en ConfiguracionSeguridad.java; aquí se indica qué rol exige
+         cada carpeta. Lo demás es público (index, vista/publico, login y /descargas, que revisa
+         los permisos de cada proyecto en LnProyectos). -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Administracion</web-resource-name>
+            <url-pattern>/vista/administracion/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>ADMIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Docentes</web-resource-name>
+            <url-pattern>/vista/docente/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>DOCENTE</role-name>
+            <role-name>ADMIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Estudiantes</web-resource-name>
+            <url-pattern>/vista/estudiante/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>ESTUDIANTE</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>CualquierUsuarioConSesion</web-resource-name>
+            <url-pattern>/vista/acceso/panel.xhtml</url-pattern>
+            <url-pattern>/vista/acceso/cambiar-password.xhtml</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>ADMIN</role-name>
+            <role-name>DOCENTE</role-name>
+            <role-name>ESTUDIANTE</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <!-- Las plantillas solo se usan desde las páginas; nadie las abre directo. -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Plantillas</web-resource-name>
+            <url-pattern>/plantillas/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint/>
+    </security-constraint>
+
+    <deny-uncovered-http-methods/>
+
+    <security-role><role-name>ADMIN</role-name></security-role>
+    <security-role><role-name>DOCENTE</role-name></security-role>
+    <security-role><role-name>ESTUDIANTE</role-name></security-role>
+
+    <!-- ===================== Sesión ===================== -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- ===================== Páginas de error ===================== -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/vista/error/403.xhtml</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/vista/error/404.xhtml</location>
+    </error-page>
+    <error-page>
+        <exception-type>jakarta.faces.application.ViewExpiredException</exception-type>
+        <location>/vista/error/expirada.xhtml</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/vista/error/500.xhtml</location>
+    </error-page>
+</web-app>

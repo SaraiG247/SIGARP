@@ -1,0 +1,41 @@
+<!-- Tarjeta de un proyecto en listas de resultados. Parámetro: r (ResumenProyecto). -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <article class="sg-resultado">
+        <div class="sg-resultado-cab">
+            <h:link outcome="/vista/publico/proyecto" styleClass="sg-resultado-titulo" value="#{r.proyecto.titulo}">
+                <f:param name="id" value="#{r.proyecto.idProyecto}"/>
+            </h:link>
+            <span class="sg-calificacion" title="Calificación promedio">
+                <i class="pi pi-star-fill"></i>
+                <h:outputText value="#{r.votos gt 0 ? r.promedioTexto : 'Sin calificar'}"/>
+                <h:outputText value=" (#{r.votos})" rendered="#{r.votos gt 0}" styleClass="sg-suave"/>
+            </span>
+        </div>
+        <div class="sg-meta">
+            <span><i class="pi pi-building"></i> #{r.proyecto.idEmpresa.nombre}</span>
+            <span><i class="pi pi-sitemap"></i> #{r.proyecto.idArea.nombre}</span>
+            <span><i class="pi pi-calendar"></i> #{r.proyecto.anio}#{empty r.proyecto.periodo ? '' : ' · '.concat(r.proyecto.periodo)}</span>
+            <h:panelGroup rendered="#{r.proyecto.nivelConfidencialidad ne 'PUBLICO'}">
+                <span><i class="pi pi-lock"></i> #{catalogos.nivel(r.proyecto.nivelConfidencialidad)}</span>
+            </h:panelGroup>
+        </div>
+        <p class="sg-resumen-corto">#{r.proyecto.resumen}</p>
+        <div class="sg-chips">
+            <ui:repeat value="#{r.proyecto.tecnologiaList}" var="t">
+                <span class="sg-chip sg-chip-tec">#{t.nombre}</span>
+            </ui:repeat>
+            <ui:repeat value="#{r.proyecto.etiquetaList}" var="e">
+                <h:link outcome="/vista/publico/explorar" styleClass="sg-chip" value="#{'#'.concat(e.nombre)}">
+                    <f:param name="etiqueta" value="#{e.idEtiqueta}"/>
+                </h:link>
+            </ui:repeat>
+            <h:panelGroup rendered="#{r.proyecto.disponibleContinuacion}" styleClass="sg-chip sg-chip-continuar">
+                <i class="pi pi-replay"></i> Disponible para continuar
+            </h:panelGroup>
+        </div>
+    </article>
+</ui:composition>

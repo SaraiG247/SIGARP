@@ -1,0 +1,372 @@
+<!-- Formulario de proyecto (registrar / editar). Lo usan estudiante/registrar y administracion/proyecto. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:pt="jakarta.faces.passthrough">
+
+    <h:panelGroup layout="block" styleClass="sg-tarjeta sg-vacio" rendered="#{not empty registroProyecto.error}">
+        <i class="pi pi-lock"></i>
+        <h3>No se puede abrir el formulario</h3>
+        <p>#{registroProyecto.error}</p>
+    </h:panelGroup>
+
+    <h:form id="formProyecto" rendered="#{empty registroProyecto.error and not empty registroProyecto.form}">
+        <p:messages id="msgForm" for="formProyecto" closable="true" showDetail="true"/>
+        <p class="sg-suave sg-chico" style="margin-top: 0;">Los campos con * son obligatorios.</p>
+
+                <!-- ===================== 1. Datos generales ===================== -->
+        <div class="sg-tarjeta sg-bloque">
+            <h3><span class="sg-paso-num">1</span> Datos generales</h3>
+
+            <div class="sg-campo-form">
+                <p:outputLabel for="titulo" value="Título del proyecto"/>
+                <p:inputText id="titulo" value="#{registroProyecto.form.titulo}" required="true" maxlength="250"
+                             requiredMessage="Escribe el título del proyecto."
+                             validatorMessage="El título debe tener entre 10 y 250 caracteres." style="width: 100%;">
+                    <f:validateLength minimum="10" maximum="250"/>
+                    <p:ajax event="blur" process="@this" update="msgTitulo"/>
+                </p:inputText>
+                <p:message id="msgTitulo" for="titulo" display="text"/>
+            </div>
+
+            <div class="sg-campo-form">
+                <p:outputLabel for="resumen" value="Resumen"/>
+                <p:inputTextarea id="resumen" value="#{registroProyecto.form.resumen}" required="true" rows="6"
+                                 maxlength="5000" counter="contadorResumen" counterTemplate="{0} caracteres disponibles"
+                                 requiredMessage="Escribe el resumen del proyecto."
+                                 validatorMessage="El resumen debe tener entre 50 y 5000 caracteres." style="width: 100%;">
+                    <f:validateLength minimum="50" maximum="5000"/>
+                    <p:ajax event="blur" process="@this" update="msgResumen"/>
+                </p:inputTextarea>
+                <h:outputText id="contadorResumen" styleClass="sg-suave sg-chico"/>
+                <p:message id="msgResumen" for="resumen" display="text"/>
+            </div>
+
+            <div class="sg-fila-3">
+                <div class="sg-campo-form">
+                    <p:outputLabel for="anio" value="Año de la residencia"/>
+                    <p:selectOneMenu id="anio" value="#{registroProyecto.form.anio}" required="true"
+                                     requiredMessage="Selecciona el año." style="width: 100%;">
+                        <f:selectItem itemLabel="Selecciona…" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{catalogos.anios}" var="a" itemLabel="#{a}" itemValue="#{a}"/>
+                    </p:selectOneMenu>
+                    <p:message for="anio" display="text"/>
+                </div>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="periodo" value="Periodo"/>
+                    <p:selectOneMenu id="periodo" value="#{registroProyecto.form.periodo}" required="true"
+                                     requiredMessage="Selecciona el periodo." style="width: 100%;">
+                        <f:selectItem itemLabel="Selecciona…" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="Enero – Junio" itemValue="ENE-JUN"/>
+                        <f:selectItem itemLabel="Agosto – Diciembre" itemValue="AGO-DIC"/>
+                    </p:selectOneMenu>
+                    <p:message for="periodo" display="text"/>
+                </div>
+                <h:panelGroup id="grupoMetodologia" layout="block" styleClass="sg-campo-form">
+                    <p:outputLabel for="metodologia" value="Metodología"/>
+                    <p:selectOneMenu id="metodologia" value="#{registroProyecto.metodologiaOpcion}" style="width: 100%;">
+                        <f:selectItem itemLabel="Selecciona…" itemValue="#{null}"/>
+                        <f:selectItems value="#{registroProyecto.metodologias}" var="m" itemLabel="#{m}" itemValue="#{m}"/>
+                        <f:selectItem itemLabel="Otra (escribirla)" itemValue="OTRA"/>
+                        <p:ajax process="@this" update="grupoMetodologia"/>
+                    </p:selectOneMenu>
+                    <h:panelGroup layout="block" rendered="#{registroProyecto.escribirMetodologia}" style="margin-top: 8px;">
+                        <p:inputText id="metodologiaOtra" value="#{registroProyecto.metodologiaOtra}" maxlength="100"
+                                     pt:placeholder="Nombre de la metodología" style="width: 100%;"
+                                     validatorMessage="Escribe entre 2 y 100 caracteres.">
+                            <f:validateLength minimum="2" maximum="100"/>
+                        </p:inputText>
+                        <p:message for="metodologiaOtra" display="text"/>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </div>
+
+            <div class="sg-campo-form">
+                <p:outputLabel for="enlace" value="Enlace al repositorio o sitio (opcional)"/>
+                <p:inputText id="enlace" value="#{registroProyecto.form.enlaceRepositorio}" maxlength="300"
+                             pt:placeholder="https://github.com/…" style="width: 100%;"
+                             validatorMessage="El enlace debe iniciar con http:// o https:// y no llevar espacios.">
+                    <f:validateRegex pattern="#{catalogos.regexUrl}"/>
+                    <p:ajax event="blur" process="@this" update="msgEnlace"/>
+                </p:inputText>
+                <p:message id="msgEnlace" for="enlace" display="text"/>
+            </div>
+        </div>
+
+        <!-- ===================== 2. Clasificación ===================== -->
+        <div class="sg-tarjeta sg-bloque">
+            <h3><span class="sg-paso-num">2</span> Empresa y clasificación</h3>
+
+            <div class="sg-campo-form">
+                <p:outputLabel for="tipoEmpresa" value="Empresa donde se realizó la residencia"/>
+                <p:selectOneRadio id="tipoEmpresa" value="#{registroProyecto.form.empresaNueva}">
+                    <f:selectItem itemLabel="Está en la lista" itemValue="#{false}"/>
+                    <f:selectItem itemLabel="No está en la lista (agregarla)" itemValue="#{true}"/>
+                    <p:ajax process="@this" update="grupoEmpresa"/>
+                </p:selectOneRadio>
+            </div>
+
+            <h:panelGroup id="grupoEmpresa" layout="block">
+                <h:panelGroup layout="block" styleClass="sg-campo-form" rendered="#{not registroProyecto.form.empresaNueva}">
+                    <p:selectOneMenu id="empresa" value="#{registroProyecto.form.idEmpresa}" filter="true"
+                                     filterMatchMode="contains" required="#{not registroProyecto.form.empresaNueva}"
+                                     requiredMessage="Selecciona la empresa." style="width: 100%;">
+                        <f:selectItem itemLabel="Selecciona…" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{catalogos.empresas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idEmpresa}"/>
+                    </p:selectOneMenu>
+                    <p:message for="empresa" display="text"/>
+                </h:panelGroup>
+                <h:panelGroup layout="block" styleClass="sg-fila-2" rendered="#{registroProyecto.form.empresaNueva}">
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="empresaNombre" value="Nombre de la empresa"/>
+                        <p:inputText id="empresaNombre" value="#{registroProyecto.form.nombreEmpresa}" maxlength="150"
+                                     required="#{registroProyecto.form.empresaNueva}"
+                                     requiredMessage="Escribe el nombre de la empresa."
+                                     validatorMessage="El nombre de la empresa debe tener entre 2 y 150 caracteres." style="width: 100%;">
+                            <f:validateLength minimum="2" maximum="150"/>
+                        </p:inputText>
+                        <p:message for="empresaNombre" display="text"/>
+                    </div>
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="empresaSector" value="Sector (opcional)"/>
+                        <p:inputText id="empresaSector" value="#{registroProyecto.form.sectorEmpresa}" maxlength="100"
+                                     pt:placeholder="Educación, salud, comercio…" style="width: 100%;"/>
+                    </div>
+                </h:panelGroup>
+            </h:panelGroup>
+
+            <div class="sg-fila-2">
+                <div class="sg-campo-form">
+                    <p:outputLabel for="area" value="Área"/>
+                    <p:selectOneMenu id="area" value="#{registroProyecto.form.idArea}" required="true"
+                                     requiredMessage="Selecciona el área." style="width: 100%;">
+                        <f:selectItem itemLabel="Selecciona…" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{catalogos.areas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idArea}"/>
+                    </p:selectOneMenu>
+                    <p:message for="area" display="text"/>
+                </div>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="docente" value="Docente asesor"/>
+                    <p:selectOneMenu id="docente" value="#{registroProyecto.form.idDocente}" filter="true"
+                                     filterMatchMode="contains" style="width: 100%;">
+                        <f:selectItem itemLabel="Sin asesor registrado" itemValue="#{null}"/>
+                        <f:selectItems value="#{catalogos.docentes}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idDocente}"/>
+                    </p:selectOneMenu>
+                </div>
+            </div>
+
+            <div class="sg-campo-form">
+                <p:outputLabel for="tecnologias" value="Tecnologías utilizadas"/>
+                <p:selectCheckboxMenu id="tecnologias" value="#{registroProyecto.form.idsTecnologias}" multiple="true"
+                                      filter="true" filterMatchMode="contains" emptyLabel="Selecciona una o varias…"
+                                      required="true" requiredMessage="Selecciona al menos una tecnología."
+                                      converter="jakarta.faces.Integer" style="width: 100%;">
+                    <f:selectItems value="#{catalogos.tecnologias}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idTecnologia}"/>
+                </p:selectCheckboxMenu>
+                <small>¿Falta una tecnología? Pídele a la Oficina de Vinculación que la agregue al catálogo.</small>
+                <p:message for="tecnologias" display="text"/>
+            </div>
+
+            <div class="sg-fila-2">
+                <div class="sg-campo-form">
+                    <p:outputLabel for="etiquetas" value="Etiquetas"/>
+                    <p:selectCheckboxMenu id="etiquetas" value="#{registroProyecto.form.idsEtiquetas}" multiple="true"
+                                          filter="true" filterMatchMode="contains" emptyLabel="Opcional"
+                                          converter="jakarta.faces.Integer" style="width: 100%;">
+                        <f:selectItems value="#{catalogos.etiquetas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idEtiqueta}"/>
+                    </p:selectCheckboxMenu>
+                </div>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="etiquetasNuevas" value="Etiquetas nuevas"/>
+                    <p:inputText id="etiquetasNuevas" value="#{registroProyecto.form.etiquetasNuevas}" maxlength="300"
+                                 pt:placeholder="separadas por comas: inventario, móvil" style="width: 100%;"
+                                 validatorMessage="Usa solo letras, números, espacios y comas.">
+                        <f:validateRegex pattern="^[\p{L}0-9 ,#+._-]*$"/>
+                    </p:inputText>
+                    <p:message for="etiquetasNuevas" display="text"/>
+                </div>
+            </div>
+
+            <div class="sg-campo-form">
+                <p:outputLabel for="nivel" value="Confidencialidad"/>
+                <p:selectOneRadio id="nivel" value="#{registroProyecto.form.nivelConfidencialidad}" required="true"
+                                  requiredMessage="Selecciona la confidencialidad." layout="pageDirection">
+                    <f:selectItem itemLabel="Pública: cualquiera ve la ficha; los archivos los descarga cualquier usuario con sesión" itemValue="PUBLICO"/>
+                    <f:selectItem itemLabel="Restringida: solo usuarios con sesión ven la ficha; archivos para docentes, Vinculación y autores" itemValue="RESTRINGIDO"/>
+                    <f:selectItem itemLabel="Confidencial: archivos solo para Vinculación y los autores" itemValue="CONFIDENCIAL"/>
+                </p:selectOneRadio>
+                <p:message for="nivel" display="text"/>
+            </div>
+        </div>
+
+        <!-- ===================== 3. Autores ===================== -->
+        <div class="sg-tarjeta sg-bloque">
+            <h3><span class="sg-paso-num">3</span> Autores</h3>
+
+                        <p class="sg-suave sg-chico" style="margin-top: 0;">
+                Marca «Compartir contacto» solo si el autor acepta que estudiantes y docentes con sesión vean su correo y
+                teléfono en la ficha del proyecto. Si lo marcas, escribe al menos su correo o su teléfono.
+            </p>
+            <h:panelGroup id="listaAutores" layout="block">
+                <p:dataTable id="tablaAutores" value="#{registroProyecto.form.autores}" var="a"
+                             emptyMessage="Agrega al menos un autor." styleClass="sg-tabla-compacta">
+                    <p:column headerText="Nombre">
+                        #{a.nombre}
+                        <h:panelGroup rendered="#{not empty a.numControl}" styleClass="sg-suave sg-chico"> · #{a.numControl}</h:panelGroup>
+                    </p:column>
+                    <p:column headerText="Correo" style="width: 230px;">
+                        <p:inputText id="correoAutor" value="#{a.correo}" maxlength="120" pt:type="email" style="width: 100%;"
+                                     validatorMessage="Correo no válido.">
+                            <f:validateRegex pattern="#{catalogos.regexCorreo}"/>
+                        </p:inputText>
+                        <p:message for="correoAutor" display="text"/>
+                    </p:column>
+                    <p:column headerText="Teléfono" style="width: 140px;">
+                        <p:inputText id="telefonoAutor" value="#{a.telefono}" maxlength="10" pt:placeholder="10 dígitos"
+                                     pt:inputmode="numeric" style="width: 100%;" validatorMessage="Deben ser 10 dígitos.">
+                            <f:validateRegex pattern="#{catalogos.regexTelefono}"/>
+                        </p:inputText>
+                        <p:message for="telefonoAutor" display="text"/>
+                    </p:column>
+                    <p:column headerText="Compartir contacto" style="width: 150px; text-align: center;">
+                        <p:selectBooleanCheckbox value="#{a.autorizaContacto}" itemLabel="#{a.autorizaContacto ? 'Sí' : 'No'}">
+                            <p:ajax process="@this" update="@this"/>
+                        </p:selectBooleanCheckbox>
+                    </p:column>
+                    <p:column style="width: 60px; text-align: center;">
+                        <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Quitar"
+                                         action="#{registroProyecto.quitarAutor(a)}" process="@this"
+                                         update=":formProyecto:listaAutores"/>
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+
+            <h:panelGroup id="nuevoAutor" layout="block" styleClass="sg-subformulario">
+                <strong>Agregar autor</strong>
+                <div class="sg-fila-2">
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="autorNombre" value="Nombre completo" indicateRequired="false"/>
+                        <p:inputText id="autorNombre" value="#{registroProyecto.nuevoAutor.nombre}" maxlength="120" style="width: 100%;"/>
+                        <p:message for="autorNombre" display="text"/>
+                    </div>
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="autorControl" value="Número de control"/>
+                        <p:inputText id="autorControl" value="#{registroProyecto.nuevoAutor.numControl}" maxlength="9"
+                                     pt:placeholder="8 dígitos" style="width: 100%;"/>
+                        <p:message for="autorControl" display="text"/>
+                    </div>
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="autorCorreo" value="Correo"/>
+                        <p:inputText id="autorCorreo" value="#{registroProyecto.nuevoAutor.correo}" maxlength="120"
+                                     pt:type="email" style="width: 100%;"/>
+                        <p:message for="autorCorreo" display="text"/>
+                    </div>
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="autorTelefono" value="Teléfono"/>
+                        <p:inputText id="autorTelefono" value="#{registroProyecto.nuevoAutor.telefono}" maxlength="12"
+                                     pt:placeholder="10 dígitos" pt:inputmode="numeric" style="width: 100%;"/>
+                        <p:message for="autorTelefono" display="text"/>
+                    </div>
+                </div>
+                <div class="sg-campo-form" style="display: flex; align-items: center; gap: 8px;">
+                    <p:selectBooleanCheckbox id="autorAutoriza" value="#{registroProyecto.nuevoAutor.autorizaContacto}"/>
+                    <p:outputLabel for="autorAutoriza" value="Autoriza mostrar su correo y teléfono a usuarios con sesión"/>
+                </div>
+                <p:commandButton value="Agregar autor" icon="pi pi-user-plus" styleClass="ui-button-secondary"
+                                 action="#{registroProyecto.agregarAutor}"
+                                 process="@this tablaAutores autorNombre autorControl autorCorreo autorTelefono autorAutoriza"
+                                 update="listaAutores nuevoAutor"/>
+            </h:panelGroup>
+        </div>
+
+        <!-- ===================== 4. Expediente ===================== -->
+        <div class="sg-tarjeta sg-bloque">
+            <h3><span class="sg-paso-num">4</span> Expediente digital</h3>
+            <p class="sg-suave">Adjunta el informe final (obligatorio), manuales y software. Solo PDF o ZIP, máximo 50 MB por archivo y 10 archivos.</p>
+
+                        <p:fileUpload id="subir" mode="advanced" multiple="true" auto="true"
+                          listener="#{registroProyecto.subirArchivo}" update="listaArchivos :growl"
+                          accept=".pdf,.zip" label="Elegir archivos" chooseIcon="pi pi-paperclip">
+                <p:validateFile allowTypes="/(\.|\/)(pdf|zip)$/i" sizeLimit="52428800" fileLimit="10"/>
+            </p:fileUpload>
+
+            <h:panelGroup id="listaArchivos" layout="block">
+                <p:dataTable value="#{registroProyecto.form.archivos}" var="a" emptyMessage="Aún no hay archivos adjuntos."
+                             styleClass="sg-tabla-compacta" style="margin-top: 12px;">
+                    <p:column headerText="Archivo">
+                        <i class="pi #{a.nombreOriginal.toLowerCase().endsWith('.zip') ? 'pi-box' : 'pi-file-pdf'}"></i>
+                        #{a.nombreOriginal}
+                        <p:tag value="Nuevo" severity="info" rendered="#{a.nuevo}" style="margin-left: 6px;"/>
+                    </p:column>
+                    <p:column headerText="Tamaño" style="width: 100px;">#{a.tamanoLegible}</p:column>
+                    <p:column headerText="Tipo" style="width: 170px;">
+                        <p:selectOneMenu value="#{a.tipo}" style="width: 100%;">
+                            <f:selectItem itemLabel="Informe" itemValue="INFORME"/>
+                            <f:selectItem itemLabel="Manual" itemValue="MANUAL"/>
+                            <f:selectItem itemLabel="Software" itemValue="SOFTWARE"/>
+                            <f:selectItem itemLabel="Otro" itemValue="OTRO"/>
+                        </p:selectOneMenu>
+                    </p:column>
+                    <p:column style="width: 60px; text-align: center;">
+                        <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Quitar"
+                                         action="#{registroProyecto.quitarArchivo(a)}" process="@this"
+                                         update=":formProyecto:listaArchivos"/>
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+        </div>
+
+        <!-- ===================== 5. Continuación ===================== -->
+        <div class="sg-tarjeta sg-bloque">
+            <h3>
+                <span class="sg-paso-num">5</span> Continuación
+                <h:outputText id="infoContinuacion" styleClass="pi pi-info-circle sg-info"/>
+            </h3>
+            <p:tooltip for="infoContinuacion" position="right" styleClass="sg-tooltip-ayuda">
+                <strong style="margin-top: 0;">¿Qué es ofrecer tu proyecto para continuación?</strong>
+                Es publicarlo en el Banco de continuación para que otro residente lo retome y lo amplíe en un periodo
+                posterior, partiendo de tu trabajo y de tu propuesta.
+                <strong>Tu proyecto sí es de continuación si:</strong>
+                <ul>
+                    <li>quedaron módulos o funciones pendientes;</li>
+                    <li>la empresa quiere seguir con él o pidió mejoras;</li>
+                    <li>tu informe tiene «trabajos futuros» o recomendaciones;</li>
+                    <li>puede crecer a otra plataforma (móvil, web, nube) o a otra área.</li>
+                </ul>
+                <strong>No lo es si:</strong>
+                <ul>
+                    <li>quedó terminado y la empresa no necesita ampliarlo;</li>
+                    <li>es confidencial y la empresa no autoriza que otros lo conozcan.</li>
+                </ul>
+                Si tienes dudas, consúltalo con tu asesor interno.
+            </p:tooltip>
+            <div class="sg-campo-form" style="display: flex; align-items: center; gap: 8px;">
+                <p:selectBooleanCheckbox id="continuar" value="#{registroProyecto.form.disponibleContinuacion}">
+                    <p:ajax process="@this" update="grupoPropuesta"/>
+                </p:selectBooleanCheckbox>
+                <p:outputLabel for="continuar" value="Ofrecer este proyecto en el banco de continuación"/>
+            </div>
+            <h:panelGroup id="grupoPropuesta" layout="block">
+                <h:panelGroup layout="block" styleClass="sg-campo-form" rendered="#{registroProyecto.form.disponibleContinuacion}">
+                    <p:outputLabel for="propuesta" value="¿Qué podría hacer un nuevo residente?"/>
+                    <p:inputTextarea id="propuesta" value="#{registroProyecto.form.propuestaContinuacion}" rows="3"
+                                     maxlength="2000" required="#{registroProyecto.form.disponibleContinuacion}"
+                                     requiredMessage="Describe la propuesta de continuación."
+                                     validatorMessage="La propuesta debe tener entre 20 y 2000 caracteres." style="width: 100%;">
+                        <f:validateLength minimum="20" maximum="2000"/>
+                    </p:inputTextarea>
+                    <p:message for="propuesta" display="text"/>
+                </h:panelGroup>
+            </h:panelGroup>
+        </div>
+
+        <div class="sg-botonera">
+            <p:linkButton value="Cancelar" outcome="#{registroProyecto.volver}" styleClass="ui-button-flat"/>
+            <p:commandButton value="#{registroProyecto.edicion ? 'Guardar cambios' : 'Registrar proyecto'}" icon="pi pi-save"
+                             action="#{registroProyecto.guardar}" process="@form" update="@form :growl"
+                             oncomplete="if (args &amp;&amp; args.validationFailed) window.scrollTo({top: 0, behavior: 'smooth'})"/>
+        </div>
+    </h:form>
+</ui:composition>

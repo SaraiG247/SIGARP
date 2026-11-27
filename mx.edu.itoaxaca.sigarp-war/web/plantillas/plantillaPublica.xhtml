@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Plantilla de las páginas públicas. La sección activa del menú se indica con ui:param "seccion". -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      lang="es">
+    <ui:insert name="metadata"/>
+    <h:head>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><ui:insert name="title">Inicio</ui:insert> · SIGARP</title>
+        <link rel="icon" type="image/svg+xml" href="#{resource['images/isotipo.svg']}"/>
+        <f:facet name="last">
+            <h:outputStylesheet name="css/styles.css"/>
+        </f:facet>
+    </h:head>
+
+    <h:body>
+        <p:growl id="growl" globalOnly="true" showDetail="true" life="7000"/>
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="380">
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+            <p:commandButton value="Sí" type="button" styleClass="ui-confirmdialog-yes"/>
+        </p:confirmDialog>
+        <ui:include src="/plantillas/partes/cabecera-publica.xhtml"/>
+
+        <main class="sg-principal">
+            <ui:insert name="content"/>
+        </main>
+
+        <ui:include src="/plantillas/partes/pie.xhtml"/>
+    </h:body>
+</html>

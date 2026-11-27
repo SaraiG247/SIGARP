@@ -1,0 +1,36 @@
+<!--
+    Menú lateral del panel. Cada bloque se muestra solo al rol que le corresponde.
+    OJO: ocultar un enlace NO es seguridad; la protección real está en web.xml
+    (security-constraint por carpeta) y en @RolesAllowed de los EJB.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <h:form id="formMenu">
+        <p:menu>
+            <p:submenu label="General">
+                <p:menuitem value="Mi panel"              outcome="/vista/acceso/panel"        icon="pi pi-home"/>
+                <p:menuitem value="Explorar acervo"       outcome="/vista/publico/explorar"     icon="pi pi-search"/>
+                <p:menuitem value="Banco de continuación" outcome="/vista/publico/continuacion" icon="pi pi-replay"/>
+                <p:menuitem value="Cambiar contraseña"    outcome="/vista/acceso/cambiar-password" icon="pi pi-key"/>
+            </p:submenu>
+
+            <p:submenu label="Estudiante" rendered="#{sesionBean.estudiante}">
+                <p:menuitem value="Registrar mi proyecto" outcome="/vista/estudiante/registrar"     icon="pi pi-upload"/>
+                <p:menuitem value="Mis proyectos"         outcome="/vista/estudiante/mis-proyectos" icon="pi pi-folder"/>
+            </p:submenu>
+
+            <p:submenu label="Análisis" rendered="#{sesionBean.docente or sesionBean.admin}">
+                <p:menuitem value="Estadísticas del acervo" outcome="/vista/docente/estadisticas" icon="pi pi-chart-bar"/>
+            </p:submenu>
+
+            <p:submenu label="Administración" rendered="#{sesionBean.admin}">
+                <p:menuitem value="Proyectos"            outcome="/vista/administracion/proyectos"  icon="pi pi-book"/>
+                <p:menuitem value="Moderar comentarios"  outcome="/vista/administracion/moderacion" icon="pi pi-comments"/>
+                <p:menuitem value="Gestión de usuarios"  outcome="/vista/administracion/usuarios"   icon="pi pi-users"/>
+                <p:menuitem value="Bitácora de cambios"  outcome="/vista/administracion/bitacora"   icon="pi pi-history"/>
+            </p:submenu>
+        </p:menu>
+    </h:form>
+</ui:composition>

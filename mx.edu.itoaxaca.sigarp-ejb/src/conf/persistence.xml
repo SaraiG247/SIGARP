@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+    <persistence-unit name="mx.edu.itoaxaca.sigarp-ejbPU" transaction-type="JTA">
+        <jta-data-source>jdbc/sigarp</jta-data-source>
+        <class>modelo.Archivo</class>
+        <class>modelo.Area</class>
+        <class>modelo.Autor</class>
+        <class>modelo.Bitacora</class>
+        <class>modelo.Docente</class>
+        <class>modelo.Empresa</class>
+        <class>modelo.Etiqueta</class>
+        <class>modelo.Proyecto</class>
+        <class>modelo.Tecnologia</class>
+        <class>modelo.Usuario</class>
+        <class>modelo.Valoracion</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties/>
+    </persistence-unit>
+</persistence>

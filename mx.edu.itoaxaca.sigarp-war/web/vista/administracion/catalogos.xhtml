@@ -1,0 +1,136 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Catálogos</ui:define>
+    <ui:define name="content">
+        <h1>Catálogos</h1>
+        <p class="sg-subtitulo">Áreas, empresas, tecnologías, etiquetas y docentes que se usan para clasificar y buscar proyectos.
+            Un registro que ya usa algún proyecto no se puede eliminar.</p>
+
+        <h:form id="formTablas">
+            <p:tabView id="pestanas" dynamic="false">
+
+                <p:tab title="Áreas (#{admCatalogos.areas.size()})">
+                    <p:commandButton value="Agregar área" icon="pi pi-plus" action="#{admCatalogos.nuevo('area')}"
+                                     process="@this" update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()" styleClass="sg-mb"/>
+                    <p:dataTable value="#{admCatalogos.areas}" var="x" emptyMessage="Sin registros." styleClass="sg-tabla-compacta">
+                        <p:column headerText="Nombre" sortBy="#{x.nombre}">#{x.nombre}</p:column>
+                        <p:column style="width: 110px; text-align: center;">
+                            <p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat" title="Editar"
+                                             action="#{admCatalogos.editarArea(x)}" process="@this"
+                                             update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()"/>
+                            <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Eliminar"
+                                             action="#{admCatalogos.eliminar('area', x.idArea)}" process="@this" update=":formTablas :growl">
+                                <p:confirm header="Eliminar" message="¿Eliminar el área «#{x.nombre}»?" icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+
+                <p:tab title="Empresas (#{admCatalogos.empresas.size()})">
+                    <p:commandButton value="Agregar empresa" icon="pi pi-plus" action="#{admCatalogos.nuevo('empresa')}"
+                                     process="@this" update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()" styleClass="sg-mb"/>
+                    <p:dataTable value="#{admCatalogos.empresas}" var="x" emptyMessage="Sin registros." styleClass="sg-tabla-compacta"
+                                 paginator="true" rows="15">
+                        <p:column headerText="Nombre" sortBy="#{x.nombre}">#{x.nombre}</p:column>
+                        <p:column headerText="Sector" sortBy="#{x.sector}">#{x.sector}</p:column>
+                        <p:column style="width: 110px; text-align: center;">
+                            <p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat" title="Editar"
+                                             action="#{admCatalogos.editarEmpresa(x)}" process="@this"
+                                             update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()"/>
+                            <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Eliminar"
+                                             action="#{admCatalogos.eliminar('empresa', x.idEmpresa)}" process="@this" update=":formTablas :growl">
+                                <p:confirm header="Eliminar" message="¿Eliminar la empresa «#{x.nombre}»?" icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+
+                <p:tab title="Tecnologías (#{admCatalogos.tecnologias.size()})">
+                    <p:commandButton value="Agregar tecnología" icon="pi pi-plus" action="#{admCatalogos.nuevo('tecnologia')}"
+                                     process="@this" update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()" styleClass="sg-mb"/>
+                    <p:dataTable value="#{admCatalogos.tecnologias}" var="x" emptyMessage="Sin registros." styleClass="sg-tabla-compacta"
+                                 paginator="true" rows="15">
+                        <p:column headerText="Nombre" sortBy="#{x.nombre}">#{x.nombre}</p:column>
+                        <p:column style="width: 110px; text-align: center;">
+                            <p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat" title="Editar"
+                                             action="#{admCatalogos.editarTecnologia(x)}" process="@this"
+                                             update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()"/>
+                            <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Eliminar"
+                                             action="#{admCatalogos.eliminar('tecnologia', x.idTecnologia)}" process="@this" update=":formTablas :growl">
+                                <p:confirm header="Eliminar" message="¿Eliminar la tecnología «#{x.nombre}»?" icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+
+                <p:tab title="Etiquetas (#{admCatalogos.etiquetas.size()})">
+                    <p:commandButton value="Agregar etiqueta" icon="pi pi-plus" action="#{admCatalogos.nuevo('etiqueta')}"
+                                     process="@this" update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()" styleClass="sg-mb"/>
+                    <p:dataTable value="#{admCatalogos.etiquetas}" var="x" emptyMessage="Sin registros." styleClass="sg-tabla-compacta"
+                                 paginator="true" rows="15">
+                        <p:column headerText="Nombre" sortBy="#{x.nombre}">#{'#'.concat(x.nombre)}</p:column>
+                        <p:column style="width: 110px; text-align: center;">
+                            <p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat" title="Editar"
+                                             action="#{admCatalogos.editarEtiqueta(x)}" process="@this"
+                                             update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()"/>
+                            <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Eliminar"
+                                             action="#{admCatalogos.eliminar('etiqueta', x.idEtiqueta)}" process="@this" update=":formTablas :growl">
+                                <p:confirm header="Eliminar" message="¿Eliminar la etiqueta «#{x.nombre}»?" icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+
+                <p:tab title="Docentes (#{admCatalogos.docentes.size()})">
+                    <p:commandButton value="Agregar docente" icon="pi pi-plus" action="#{admCatalogos.nuevo('docente')}"
+                                     process="@this" update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()" styleClass="sg-mb"/>
+                    <p:dataTable value="#{admCatalogos.docentes}" var="x" emptyMessage="Sin registros." styleClass="sg-tabla-compacta"
+                                 paginator="true" rows="15">
+                        <p:column headerText="Nombre" sortBy="#{x.nombre}">#{x.nombre}</p:column>
+                        <p:column headerText="Correo">#{x.correo}</p:column>
+                        <p:column headerText="Cuenta en SIGARP" style="width: 150px;">
+                            <p:tag value="#{empty x.idUsuario ? 'No' : 'Sí'}" severity="#{empty x.idUsuario ? 'secondary' : 'success'}"/>
+                        </p:column>
+                        <p:column style="width: 110px; text-align: center;">
+                            <p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat" title="Editar"
+                                             action="#{admCatalogos.editarDocente(x)}" process="@this"
+                                             update=":formCatalogo" oncomplete="PF('dlgCatalogo').show()"/>
+                            <p:commandButton icon="pi pi-trash" styleClass="ui-button-flat ui-button-danger" title="Eliminar"
+                                             action="#{admCatalogos.eliminar('docente', x.idDocente)}" process="@this" update=":formTablas :growl">
+                                <p:confirm header="Eliminar" message="¿Eliminar a «#{x.nombre}» del catálogo de docentes?" icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+            </p:tabView>
+        </h:form>
+
+        <p:dialog header="Catálogo" widgetVar="dlgCatalogo" modal="true" resizable="false" width="440" responsive="true">
+            <h:form id="formCatalogo">
+                <h3 style="margin-top: 0;">#{empty admCatalogos.id ? 'Agregar' : 'Editar'} #{admCatalogos.tituloTipo.toLowerCase()}</h3>
+                <p:messages for="formCatalogo" closable="true"/>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="nombre" value="Nombre"/>
+                    <p:inputText id="nombre" value="#{admCatalogos.nombre}" required="true" maxlength="#{admCatalogos.maximoNombre}"
+                                 requiredMessage="Escribe el nombre." style="width: 100%;"/>
+                    <p:message for="nombre" display="text"/>
+                </div>
+                <h:panelGroup layout="block" styleClass="sg-campo-form" rendered="#{not empty admCatalogos.etiquetaExtra}">
+                    <p:outputLabel for="extra" value="#{admCatalogos.etiquetaExtra}"/>
+                    <p:inputText id="extra" value="#{admCatalogos.extra}" maxlength="120" style="width: 100%;"/>
+                    <p:message for="extra" display="text"/>
+                </h:panelGroup>
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <p:commandButton value="Cancelar" type="button" styleClass="ui-button-flat" onclick="PF('dlgCatalogo').hide()"/>
+                    <p:commandButton value="Guardar" icon="pi pi-save" action="#{admCatalogos.guardar}" process="@form"
+                                     update="@form :formTablas :growl"
+                                     oncomplete="if (!args.validationFailed) PF('dlgCatalogo').hide()"/>
+                </div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

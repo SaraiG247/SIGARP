@@ -1,0 +1,116 @@
+<ui:composition template="/plantillas/plantillaPublica.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+
+    <ui:param name="seccion" value="explorar"/>
+    <ui:define name="title">Explorar acervo</ui:define>
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="q" value="#{busquedaBean.filtro.texto}"/>
+            <f:viewParam name="etiqueta" value="#{busquedaBean.etiquetaUrl}"/>
+            <f:viewAction action="#{busquedaBean.iniciar}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="content">
+        <div class="sg-encabezado-pagina">
+            <div class="sg-contenedor">
+                <h1>Explorar el acervo</h1>
+                <p>Busca por palabra clave y combina filtros: solo aparecen los proyectos que cumplen con todos.</p>
+            </div>
+        </div>
+
+        <section class="sg-seccion" style="padding-top: 28px;">
+            <div class="sg-contenedor">
+                <h:form id="formBusqueda">
+                    <div class="sg-explorar">
+
+                        <div class="sg-tarjeta sg-filtros">
+                            <div class="sg-campo">
+                                <p:outputLabel for="texto" value="Palabras clave"/>
+                                <p:inputText id="texto" value="#{busquedaBean.filtro.texto}" maxlength="100"
+                                             placeholder="Título, resumen, tecnología…">
+                                    <f:validateLength maximum="100"/>
+                                </p:inputText>
+                                <p:message for="texto" display="text"/>
+                            </div>
+                            <div class="sg-campo">
+                                <p:outputLabel for="anio" value="Año"/>
+                                <p:selectOneMenu id="anio" value="#{busquedaBean.filtro.anio}">
+                                    <f:selectItem itemLabel="Todos" itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{catalogos.aniosConProyectos}" var="a" itemLabel="#{a}" itemValue="#{a}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <div class="sg-campo">
+                                <p:outputLabel for="area" value="Área"/>
+                                <p:selectOneMenu id="area" value="#{busquedaBean.filtro.idArea}">
+                                    <f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{catalogos.areas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idArea}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <div class="sg-campo">
+                                <p:outputLabel for="tecnologia" value="Tecnología"/>
+                                <p:selectOneMenu id="tecnologia" value="#{busquedaBean.filtro.idTecnologia}" filter="true" filterMatchMode="contains">
+                                    <f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{catalogos.tecnologias}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idTecnologia}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <div class="sg-campo">
+                                <p:outputLabel for="empresa" value="Empresa"/>
+                                <p:selectOneMenu id="empresa" value="#{busquedaBean.filtro.idEmpresa}" filter="true" filterMatchMode="contains">
+                                    <f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{catalogos.empresas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idEmpresa}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <div class="sg-campo">
+                                <p:outputLabel for="docente" value="Docente asesor"/>
+                                <p:selectOneMenu id="docente" value="#{busquedaBean.filtro.idDocente}" filter="true" filterMatchMode="contains">
+                                    <f:selectItem itemLabel="Todos" itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{catalogos.docentes}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idDocente}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <div class="sg-campo">
+                                <p:outputLabel for="etiquetas" value="Etiquetas"/>
+                                <p:selectCheckboxMenu id="etiquetas" value="#{busquedaBean.filtro.idsEtiquetas}" multiple="true"
+                                                      filter="true" filterMatchMode="contains" emptyLabel="Cualquiera"
+                                                      updateLabel="true" converter="jakarta.faces.Integer">
+                                    <f:selectItems value="#{catalogos.etiquetas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idEtiqueta}"/>
+                                </p:selectCheckboxMenu>
+                            </div>
+                            <p:commandButton value="Buscar" icon="pi pi-search" action="#{busquedaBean.buscar}"
+                                             process="@form" update="@form :growl" style="width: 100%;"/>
+                            <p:commandButton value="Limpiar filtros" icon="pi pi-times" action="#{busquedaBean.limpiar}"
+                                             process="@this" update="@form" styleClass="ui-button-flat" style="width: 100%; margin-top: 8px;"/>
+                        </div>
+
+                        <h:panelGroup id="resultados" layout="block">
+                            <div class="sg-conteo">
+                                <strong>#{busquedaBean.resultados.size()}</strong>
+                                #{busquedaBean.resultados.size() eq 1 ? 'proyecto encontrado' : 'proyectos encontrados'}
+                                <h:outputText value=" · Inicia sesión para ver también los proyectos de consulta restringida."
+                                              rendered="#{not sesionBean.autenticado}" styleClass="sg-suave"/>
+                            </div>
+
+                            <ui:repeat value="#{busquedaBean.resultados}" var="r">
+                                <ui:include src="/plantillas/partes/tarjeta-proyecto.xhtml">
+                                    <ui:param name="r" value="#{r}"/>
+                                </ui:include>
+                            </ui:repeat>
+
+                            <h:panelGroup layout="block" styleClass="sg-tarjeta sg-vacio" rendered="#{empty busquedaBean.resultados}">
+                                <i class="pi pi-inbox"></i>
+                                <h3>#{busquedaBean.hayFiltros ? 'Ningún proyecto cumple con esos filtros' : 'Aún no hay proyectos en el acervo'}</h3>
+                                <p>#{busquedaBean.hayFiltros ? 'Prueba con menos filtros o con otras palabras.' : 'Cuando se registren proyectos aparecerán aquí.'}</p>
+                            </h:panelGroup>
+                        </h:panelGroup>
+
+                    </div>
+                </h:form>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

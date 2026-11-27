@@ -1,0 +1,42 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Bitácora de cambios</ui:define>
+    <ui:define name="content">
+        <h1>Bitácora de cambios</h1>
+        <p class="sg-subtitulo">Registro de altas, cambios, eliminaciones y moderaciones (últimos 500 movimientos).</p>
+
+        <h:form id="formBitacora">
+            <p:dataTable widgetVar="tablaBitacora" value="#{admBitacora.registros}" var="b" filteredValue="#{admBitacora.filtrados}"
+                         paginator="true" rows="20" rowsPerPageTemplate="20,50,100" emptyMessage="Sin movimientos."
+                         rowKey="#{b.idBitacora}">
+                <p:column headerText="Fecha" sortBy="#{b.fecha}" style="width: 150px;">
+                    <h:outputText value="#{b.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/></h:outputText>
+                </p:column>
+                <p:column headerText="Usuario" sortBy="#{b.idUsuario.nombre}" filterBy="#{b.idUsuario.nombre}" filterMatchMode="contains"
+                          style="width: 200px;">
+                    #{b.idUsuario.nombre}
+                </p:column>
+                <p:column headerText="Acción" filterBy="#{b.accion}" filterMatchMode="exact" style="width: 150px;">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('tablaBitacora').filter()" style="width: 100%;">
+                            <f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="Crear" itemValue="CREAR"/>
+                            <f:selectItem itemLabel="Editar" itemValue="EDITAR"/>
+                            <f:selectItem itemLabel="Eliminar" itemValue="ELIMINAR"/>
+                            <f:selectItem itemLabel="Moderar" itemValue="MODERAR"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <p:tag value="#{b.accion}" severity="#{admBitacora.severidad(b.accion)}"/>
+                </p:column>
+                <p:column headerText="Registro" filterBy="#{b.entidad}" filterMatchMode="contains" style="width: 130px;">
+                    #{b.entidad} · #{b.idEntidad}
+                </p:column>
+                <p:column headerText="Detalle" filterBy="#{b.detalle}" filterMatchMode="contains">#{b.detalle}</p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

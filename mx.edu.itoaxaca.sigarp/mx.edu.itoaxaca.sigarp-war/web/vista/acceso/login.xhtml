@@ -1,0 +1,59 @@
+<ui:composition template="/plantillas/plantillaLogin.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:pt="jakarta.faces.passthrough">
+
+    <!-- Página de inicio de sesión: es la "loginPage" de ConfiguracionSeguridad -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <!-- Si ya tiene sesión, no tiene caso mostrar el login -->
+            <f:viewAction action="#{loginBean.redirigirSiYaTieneSesion}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">Iniciar sesión</ui:define>
+
+    <ui:define name="content">
+        <h1>Iniciar sesión</h1>
+        <p class="sg-subtitulo">Usuario: tu correo registrado</p>
+
+        <h:form id="formLogin">
+            <p:messages id="mensajes" closable="true"/>
+
+            <div class="sg-campo">
+                <p:outputLabel for="correo" value="Usuario (correo)"/>
+                <p:inputText id="correo" value="#{loginBean.correo}" required="true"
+                             requiredMessage="Escribe tu correo."
+                             pt:type="email" pt:autocomplete="username" pt:autofocus="autofocus"/>
+            </div>
+
+            <div class="sg-campo">
+                <p:outputLabel for="password" value="Contraseña"/>
+                <p:password id="password" value="#{loginBean.password}" required="true"
+                            requiredMessage="Escribe tu contraseña."
+                            feedback="false" toggleMask="true"
+                            pt:autocomplete="current-password"/>
+            </div>
+
+            <!-- ajax="false": el mecanismo de seguridad responde con redirecciones HTTP -->
+            <p:commandButton value="Entrar" icon="pi pi-sign-in" ajax="false"
+                             action="#{loginBean.entrar}"/>
+        </h:form>
+
+        <p style="margin-top: 16px; font-size: .85rem; color: #6b7280; text-align: center;">
+            ¿No tienes cuenta u olvidaste tu contraseña?<br/>
+            Solicítala a la Oficina de Vinculación.
+        </p>
+
+        <h:panelGroup layout="block" rendered="#{facesContext.application.projectStage eq 'Development'}"
+                      style="margin-top: 12px; font-size: .8rem; color: #6b7280; background: #f9fafb; padding: 10px 12px; border-radius: 8px;">
+            <strong>Usuarios de prueba</strong> (contraseña <code>Sigarp2026</code>):<br/>
+            admin@sigarp.mx · docente@sigarp.mx · estudiante@sigarp.mx
+        </h:panelGroup>
+
+        <h:link outcome="/index" styleClass="sg-volver">← Volver al sitio público</h:link>
+    </ui:define>
+</ui:composition>

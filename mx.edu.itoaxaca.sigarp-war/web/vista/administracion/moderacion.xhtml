@@ -1,0 +1,54 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Moderar comentarios</ui:define>
+    <ui:define name="content">
+        <h1>Moderar comentarios</h1>
+        <p class="sg-subtitulo">Los comentarios se publican en la ficha del proyecto cuando los apruebas.
+            Si rechazas uno, tampoco cuenta su calificación en el promedio.</p>
+
+        <h:form id="formModeracion">
+            <h:panelGroup layout="block" styleClass="sg-tarjeta sg-vacio" rendered="#{empty admModeracion.pendientes}">
+                <i class="pi pi-check-circle"></i>
+                <h3>No hay comentarios pendientes</h3>
+                <p>Todo está al día.</p>
+            </h:panelGroup>
+
+            <ui:repeat value="#{admModeracion.pendientes}" var="v">
+                <div class="sg-tarjeta sg-moderacion">
+                    <div class="sg-opinion-cab">
+                        <strong>#{v.idUsuario.nombre}</strong>
+                        <span class="sg-suave">(#{v.idUsuario.correo})</span>
+                        <span class="sg-estrellas-fijas">
+                            <ui:repeat value="#{[1,2,3,4,5]}" var="n">
+                                <i class="pi #{n le v.estrellas ? 'pi-star-fill' : 'pi-star'}"></i>
+                            </ui:repeat>
+                        </span>
+                        <span class="sg-suave">
+                            <h:outputText value="#{v.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/></h:outputText>
+                        </span>
+                    </div>
+                    <div class="sg-suave sg-chico">
+                        En:
+                        <h:link outcome="/vista/publico/proyecto" value="#{v.idProyecto.titulo}">
+                            <f:param name="id" value="#{v.idProyecto.idProyecto}"/>
+                        </h:link>
+                    </div>
+                    <p class="sg-comentario">#{v.comentario}</p>
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                        <p:commandButton value="Rechazar" icon="pi pi-times" styleClass="ui-button-outlined ui-button-danger"
+                                         action="#{admModeracion.rechazar(v)}" process="@this" update="@form :growl">
+                            <p:confirm header="Rechazar comentario" message="El comentario no se publicará. ¿Continuar?"
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                        <p:commandButton value="Aprobar" icon="pi pi-check" styleClass="ui-button-success"
+                                         action="#{admModeracion.aprobar(v)}" process="@this" update="@form :growl"/>
+                    </div>
+                </div>
+            </ui:repeat>
+        </h:form>
+    </ui:define>
+</ui:composition>

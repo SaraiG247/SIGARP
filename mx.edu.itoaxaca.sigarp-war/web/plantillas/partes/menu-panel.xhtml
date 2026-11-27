@@ -1,0 +1,34 @@
+<!-- Menú lateral del panel. Ocultar opciones no es la seguridad: esa está en web.xml y en @RolesAllowed. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <h:form id="formMenu">
+        <p:menu>
+            <p:submenu label="General">
+                <p:menuitem value="Mi panel"              outcome="/vista/acceso/panel"           icon="pi pi-home" styleClass="#{sesionBean.activoInicio}"/>
+                <p:menuitem value="Explorar acervo"       outcome="/vista/publico/explorar"        icon="pi pi-search" styleClass="#{sesionBean.activo('/vista/publico/explorar')}"/>
+                <p:menuitem value="Banco de continuación" outcome="/vista/publico/continuacion"    icon="pi pi-replay" styleClass="#{sesionBean.activo('/vista/publico/continuacion')}"/>
+                <p:menuitem value="Cambiar contraseña"    outcome="/vista/acceso/cambiar-password" icon="pi pi-key" styleClass="#{sesionBean.activo('/vista/acceso/cambiar-password')}"/>
+            </p:submenu>
+
+            <p:submenu label="Estudiante" rendered="#{sesionBean.estudiante}">
+                <p:menuitem value="Registrar mi proyecto" outcome="/vista/estudiante/registrar"     icon="pi pi-upload" styleClass="#{sesionBean.activo('/vista/estudiante/registrar')}"/>
+                <p:menuitem value="Mis proyectos"         outcome="/vista/estudiante/mis-proyectos" icon="pi pi-folder" styleClass="#{sesionBean.activo('/vista/estudiante/mis-proyectos')}"/>
+            </p:submenu>
+
+            <p:submenu label="Análisis" rendered="#{sesionBean.docente or sesionBean.admin}">
+                <p:menuitem value="Estadísticas del acervo" outcome="/vista/docente/estadisticas" icon="pi pi-chart-bar" styleClass="#{sesionBean.activo('/vista/docente/estadisticas')}"/>
+            </p:submenu>
+
+            <p:submenu label="Administración" rendered="#{sesionBean.admin}">
+                <p:menuitem value="Proyectos"           outcome="/vista/administracion/proyectos"  icon="pi pi-book" styleClass="#{sesionBean.activo('/vista/administracion/proyectos')}"/>
+                <p:menuitem value="Registrar proyecto"  outcome="/vista/administracion/proyecto"   icon="pi pi-plus" styleClass="#{sesionBean.activo('/vista/administracion/proyecto')}"/>
+                <p:menuitem value="Catálogos"           outcome="/vista/administracion/catalogos"  icon="pi pi-tags" styleClass="#{sesionBean.activo('/vista/administracion/catalogos')}"/>
+                <p:menuitem value="Moderar comentarios" outcome="/vista/administracion/moderacion" icon="pi pi-comments" styleClass="#{sesionBean.activo('/vista/administracion/moderacion')}"/>
+                <p:menuitem value="Gestión de usuarios" outcome="/vista/administracion/usuarios"   icon="pi pi-users" styleClass="#{sesionBean.activo('/vista/administracion/usuarios')}"/>
+                <p:menuitem value="Bitácora de cambios" outcome="/vista/administracion/bitacora"   icon="pi pi-history" styleClass="#{sesionBean.activo('/vista/administracion/bitacora')}"/>
+            </p:submenu>
+        </p:menu>
+    </h:form>
+</ui:composition>

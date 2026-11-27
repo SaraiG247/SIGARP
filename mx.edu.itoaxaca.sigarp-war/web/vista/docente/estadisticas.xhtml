@@ -1,0 +1,72 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Estadísticas del acervo</ui:define>
+    <ui:define name="content">
+        <h1>Estadísticas del acervo</h1>
+        <p class="sg-subtitulo">Tecnologías más usadas, empresas recurrentes y áreas con mayor demanda. Filtra por periodo o área.</p>
+
+        <h:form id="formEstadisticas">
+            <div class="sg-tarjeta sg-filtros-linea">
+                <div class="sg-campo-form">
+                    <p:outputLabel for="desde" value="Desde"/>
+                    <p:selectOneMenu id="desde" value="#{estadisticas.desde}">
+                        <f:selectItem itemLabel="Inicio" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{catalogos.anios}" var="a" itemLabel="#{a}" itemValue="#{a}"/>
+                        <p:ajax listener="#{estadisticas.aplicar}" update="@form :growl"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="hasta" value="Hasta"/>
+                    <p:selectOneMenu id="hasta" value="#{estadisticas.hasta}">
+                        <f:selectItem itemLabel="Hoy" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{catalogos.anios}" var="a" itemLabel="#{a}" itemValue="#{a}"/>
+                        <p:ajax listener="#{estadisticas.aplicar}" update="@form :growl"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="area" value="Área"/>
+                    <p:selectOneMenu id="area" value="#{estadisticas.idArea}">
+                        <f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{catalogos.areas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idArea}"/>
+                        <p:ajax listener="#{estadisticas.aplicar}" update="@form :growl"/>
+                    </p:selectOneMenu>
+                </div>
+                <p:commandButton value="Quitar filtros" icon="pi pi-times" action="#{estadisticas.limpiar}"
+                                 process="@this" update="@form" styleClass="ui-button-flat"/>
+            </div>
+
+            <div class="sg-kpis" style="margin-top: 20px;">
+                <div class="sg-kpi"><div><span>Proyectos en el periodo</span><strong>#{estadisticas.total}</strong></div><i class="pi pi-book"></i></div>
+                <div class="sg-kpi"><div><span>Tecnologías distintas</span><strong>#{estadisticas.tecnologias.size()}#{estadisticas.tecnologias.size() ge 10 ? '+' : ''}</strong></div><i class="pi pi-code"></i></div>
+                <div class="sg-kpi"><div><span>Empresas distintas</span><strong>#{estadisticas.empresas.size()}#{estadisticas.empresas.size() ge 10 ? '+' : ''}</strong></div><i class="pi pi-building"></i></div>
+            </div>
+
+            <div class="sg-grid-2">
+                <ui:include src="/plantillas/partes/grafica-barras.xhtml">
+                    <ui:param name="titulo" value="Proyectos por año"/>
+                    <ui:param name="datos" value="#{estadisticas.anios}"/>
+                </ui:include>
+                <ui:include src="/plantillas/partes/grafica-barras.xhtml">
+                    <ui:param name="titulo" value="Tecnologías más usadas"/>
+                    <ui:param name="datos" value="#{estadisticas.tecnologias}"/>
+                </ui:include>
+                <ui:include src="/plantillas/partes/grafica-barras.xhtml">
+                    <ui:param name="titulo" value="Empresas con más residencias"/>
+                    <ui:param name="datos" value="#{estadisticas.empresas}"/>
+                </ui:include>
+                <ui:include src="/plantillas/partes/grafica-barras.xhtml">
+                    <ui:param name="titulo" value="Áreas con mayor demanda"/>
+                    <ui:param name="datos" value="#{estadisticas.areas}"/>
+                </ui:include>
+                <ui:include src="/plantillas/partes/grafica-barras.xhtml">
+                    <ui:param name="titulo" value="Metodologías"/>
+                    <ui:param name="datos" value="#{estadisticas.metodologias}"/>
+                </ui:include>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

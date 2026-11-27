@@ -1,0 +1,8 @@
+build/
+dist/
+nbproject/private/
+*.class
+*.war
+*.ear
+*.jar
+GUIA_USUARIOS_Y_CORREO.md

@@ -1,0 +1,82 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Mis proyectos</ui:define>
+    <ui:define name="content">
+        <div class="sg-titulo-acciones">
+            <div>
+                <h1>Mis proyectos</h1>
+                <p class="sg-subtitulo">Proyectos que registraste o en los que apareces como autor.</p>
+            </div>
+            <p:linkButton value="Registrar proyecto" outcome="/vista/estudiante/registrar" icon="pi pi-plus"/>
+        </div>
+
+        <h:form id="formLista">
+            <p:dataTable id="tabla" value="#{misProyectos.proyectos}" var="r"
+                         emptyMessage="Todavía no tienes proyectos registrados.">
+                <p:column headerText="Proyecto">
+                    <h:link outcome="/vista/publico/proyecto" value="#{r.proyecto.titulo}" style="font-weight: 600;">
+                        <f:param name="id" value="#{r.proyecto.idProyecto}"/>
+                    </h:link>
+                    <div class="sg-suave sg-chico">#{r.proyecto.idEmpresa.nombre} · #{r.proyecto.anio}</div>
+                </p:column>
+                <p:column headerText="Confidencialidad" style="width: 150px;">
+                    <p:tag value="#{catalogos.nivel(r.proyecto.nivelConfidencialidad)}"
+                           severity="#{r.proyecto.nivelConfidencialidad eq 'PUBLICO' ? 'success' : 'warning'}"/>
+                </p:column>
+                <p:column headerText="Calificación" style="width: 120px;">
+                    <i class="pi pi-star-fill" style="color: var(--sg-acento);"></i>
+                    #{r.votos gt 0 ? r.promedioTexto : '—'}
+                </p:column>
+                <p:column headerText="Continuación" style="width: 150px;">
+                    <p:tag value="#{r.proyecto.disponibleContinuacion ? 'Ofrecido' : 'No ofrecido'}"
+                           severity="#{r.proyecto.disponibleContinuacion ? 'info' : 'secondary'}"/>
+                </p:column>
+                <p:column headerText="Acciones" style="width: 170px; text-align: center;">
+                    <p:linkButton icon="pi pi-pencil" title="Editar" outcome="/vista/estudiante/registrar"
+                                  styleClass="ui-button-flat">
+                        <f:param name="id" value="#{r.proyecto.idProyecto}"/>
+                    </p:linkButton>
+                    <p:commandButton icon="pi pi-replay" title="Ofrecer para continuación" styleClass="ui-button-flat ui-button-info"
+                                     rendered="#{not r.proyecto.disponibleContinuacion}"
+                                     action="#{misProyectos.prepararContinuacion(r.proyecto)}" process="@this"
+                                     update=":formContinuacion" oncomplete="PF('dlgContinuacion').show()"/>
+                    <p:commandButton icon="pi pi-times-circle" title="Retirar del banco de continuación"
+                                     styleClass="ui-button-flat ui-button-warning"
+                                     rendered="#{r.proyecto.disponibleContinuacion}"
+                                     action="#{misProyectos.retirarContinuacion(r.proyecto)}" process="@this"
+                                     update="tabla :growl">
+                        <p:confirm header="Retirar del banco" message="El proyecto dejará de aparecer en el banco de continuación. ¿Continuar?"
+                                   icon="pi pi-question-circle"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <p:dialog header="Ofrecer para continuación" widgetVar="dlgContinuacion" modal="true" resizable="false"
+                  width="480" responsive="true">
+            <h:form id="formContinuacion">
+                <p:messages for="formContinuacion" closable="true"/>
+                <p style="margin-top: 0;"><strong>#{misProyectos.tituloSeleccionado}</strong></p>
+                <div class="sg-campo-form">
+                    <p:outputLabel for="propuesta" value="¿Qué podría hacer un nuevo residente?"/>
+                    <p:inputTextarea id="propuesta" value="#{misProyectos.propuesta}" rows="4" maxlength="2000"
+                                     required="true" requiredMessage="Describe la propuesta."
+                                     validatorMessage="La propuesta debe tener entre 20 y 2000 caracteres." style="width: 100%;">
+                        <f:validateLength minimum="20" maximum="2000"/>
+                    </p:inputTextarea>
+                    <p:message for="propuesta" display="text"/>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <p:commandButton value="Cancelar" type="button" styleClass="ui-button-flat" onclick="PF('dlgContinuacion').hide()"/>
+                    <p:commandButton value="Publicar" icon="pi pi-check" action="#{misProyectos.ofrecerContinuacion}"
+                                     process="@form" update="@form :formLista:tabla :growl"
+                                     oncomplete="if (!args.validationFailed) PF('dlgContinuacion').hide()"/>
+                </div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

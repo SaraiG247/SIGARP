@@ -1,0 +1,57 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Panel de administración</ui:define>
+    <ui:define name="content">
+        <h1>Hola, #{sesionBean.nombre}</h1>
+        <p class="sg-subtitulo">Panel de la Oficina de Vinculación.</p>
+
+        <div class="sg-kpis">
+            <h:link outcome="/vista/administracion/proyectos" styleClass="sg-kpi">
+                <div><span>Proyectos en el acervo</span><strong>#{panelAdmin.proyectos}</strong></div><i class="pi pi-book"></i>
+            </h:link>
+            <h:link outcome="/vista/administracion/moderacion" styleClass="sg-kpi #{panelAdmin.pendientes gt 0 ? 'sg-kpi-alerta' : ''}">
+                <div><span>Comentarios por moderar</span><strong>#{panelAdmin.pendientes}</strong></div><i class="pi pi-comments"></i>
+            </h:link>
+            <h:link outcome="/vista/administracion/usuarios" styleClass="sg-kpi">
+                <div><span>Usuarios registrados</span><strong>#{panelAdmin.usuarios}</strong></div><i class="pi pi-users"></i>
+            </h:link>
+            <h:link outcome="/vista/administracion/catalogos" styleClass="sg-kpi">
+                <div><span>Empresas vinculadas</span><strong>#{panelAdmin.empresas}</strong></div><i class="pi pi-briefcase"></i>
+            </h:link>
+        </div>
+
+        <div class="sg-grid-2">
+            <p:panel header="Accesos rápidos">
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <p:linkButton value="Registrar proyecto"  outcome="/vista/administracion/proyecto"   icon="pi pi-plus"/>
+                    <p:linkButton value="Gestionar proyectos" outcome="/vista/administracion/proyectos"  icon="pi pi-book" styleClass="ui-button-secondary"/>
+                    <p:linkButton value="Catálogos"           outcome="/vista/administracion/catalogos"  icon="pi pi-tags" styleClass="ui-button-secondary"/>
+                    <p:linkButton value="Ver estadísticas"    outcome="/vista/docente/estadisticas"      icon="pi pi-chart-bar" styleClass="ui-button-help"/>
+                </div>
+            </p:panel>
+            <p:panel header="Actividad reciente">
+                <h:panelGroup layout="block" styleClass="sg-vacio" style="padding: 20px;" rendered="#{empty panelAdmin.actividad}">
+                    <i class="pi pi-history"></i>
+                    <p>Todavía no hay movimientos.</p>
+                </h:panelGroup>
+                <ui:repeat value="#{panelAdmin.actividad}" var="b">
+                    <div class="sg-actividad">
+                        <p:tag value="#{b.accion}" severity="#{b.accion eq 'ELIMINAR' ? 'danger' : (b.accion eq 'CREAR' ? 'success' : 'info')}"/>
+                        <div>
+                            <div>#{b.detalle}</div>
+                            <div class="sg-suave sg-chico">
+                                #{b.idUsuario.nombre} ·
+                                <h:outputText value="#{b.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/></h:outputText>
+                            </div>
+                        </div>
+                    </div>
+                </ui:repeat>
+                <h:link outcome="/vista/administracion/bitacora" value="Ver toda la bitácora →" styleClass="sg-chico"/>
+            </p:panel>
+        </div>
+    </ui:define>
+</ui:composition>

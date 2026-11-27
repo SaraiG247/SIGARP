@@ -1,0 +1,194 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:pt="jakarta.faces.passthrough">
+
+    <ui:define name="title">Gestión de usuarios</ui:define>
+
+    <ui:define name="content">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <h1 style="margin-bottom: 4px;">Gestión de usuarios</h1>
+                <p class="sg-subtitulo" style="margin: 0 0 20px 0;">
+                    Alta de cuentas con contraseña temporal enviada por correo; activar, desactivar o eliminar cuentas.
+                </p>
+            </div>
+            <h:form id="formAcciones">
+                <p:commandButton value="Nuevo usuario" icon="pi pi-user-plus"
+                                 actionListener="#{admUsuarios.nuevo}"
+                                 update=":formNuevo" process="@this"
+                                 oncomplete="PF('dlgNuevo').show()"/>
+            </h:form>
+        </div>
+
+        <!-- ===================== Listado ===================== -->
+        <h:form id="formLista">
+            <p:dataTable id="tabla" var="u" value="#{admUsuarios.usuarios}"
+                         paginator="true" rows="10" rowsPerPageTemplate="10,25,50"
+                         emptyMessage="No hay usuarios registrados."
+                         globalFilterOnly="false" rowKey="#{u.idUsuario}">
+
+                <p:column headerText="Usuario (correo)" sortBy="#{u.correo}" filterBy="#{u.correo}" filterMatchMode="contains">
+                    <h:outputText value="#{u.correo}"/>
+                </p:column>
+
+                <p:column headerText="Nombre completo" sortBy="#{u.nombre}" filterBy="#{u.nombre}" filterMatchMode="contains">
+                    <h:outputText value="#{u.nombre}"/>
+                </p:column>
+
+                <p:column headerText="Rol" sortBy="#{u.rol}" style="width: 140px;">
+                    <p:tag value="#{admUsuarios.etiquetaRol(u.rol)}"
+                           severity="#{u.rol eq 'ADMIN' ? 'danger' : (u.rol eq 'DOCENTE' ? 'info' : 'success')}"/>
+                </p:column>
+
+                <p:column headerText="Estado" style="width: 190px;">
+                    <p:tag value="#{u.activo ? 'Activo' : 'Inactivo'}"
+                           severity="#{u.activo ? 'success' : 'secondary'}" style="margin-right: 6px;"/>
+                    <p:tag value="Contraseña temporal" severity="warning" rendered="#{u.debeCambiarPassword}"/>
+                </p:column>
+
+                <p:column headerText="Acciones" style="width: 160px; text-align: center;">
+                    <p:commandButton icon="pi pi-envelope" title="Restablecer contraseña y enviar por correo"
+                                     styleClass="ui-button-flat ui-button-warning"
+                                     action="#{admUsuarios.restablecer(u)}" update="tabla :growl">
+                        <p:confirm header="Restablecer contraseña"
+                                   message="Se generará una contraseña temporal nueva y se enviará a #{u.correo}. ¿Continuar?"
+                                   icon="pi pi-exclamation-triangle"/>
+                    </p:commandButton>
+
+                    <p:commandButton icon="#{u.activo ? 'pi pi-ban' : 'pi pi-check-circle'}"
+                                     title="#{u.activo ? 'Desactivar' : 'Activar'}"
+                                     styleClass="ui-button-flat #{u.activo ? 'ui-button-danger' : 'ui-button-success'}"
+                                     action="#{admUsuarios.alternarActivo(u)}" update="tabla :growl">
+                        <p:confirm header="#{u.activo ? 'Desactivar' : 'Activar'} usuario"
+                                   message="#{u.activo ? 'La persona ya no podrá iniciar sesión.' : 'La persona podrá volver a iniciar sesión.'} ¿Continuar?"
+                                   icon="pi pi-question-circle"/>
+                    </p:commandButton>
+
+                    <p:commandButton icon="pi pi-trash" title="Eliminar cuenta"
+                                     styleClass="ui-button-flat ui-button-danger"
+                                     action="#{admUsuarios.eliminar(u)}" update="tabla :growl">
+                        <p:confirm header="Eliminar usuario"
+                                   message="Se eliminará la cuenta de #{u.nombre} (#{u.correo}). Si ya registró proyectos o tiene movimientos en la bitácora, deberás desactivarla en su lugar. ¿Continuar?"
+                                   icon="pi pi-exclamation-triangle"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <!-- ===================== Diálogo "Nuevo usuario" ===================== -->
+        <p:dialog header="Nuevo usuario" widgetVar="dlgNuevo" modal="true" resizable="false"
+                  width="460" responsive="true" closeOnEscape="true">
+            <h:form id="formNuevo">
+                <p:messages id="msgNuevo" for="formNuevo" closable="true" showDetail="true"/>
+
+                <div class="sg-campo-form">
+                    <p:outputLabel for="correo" value="Usuario (correo)"/>
+                    <p:inputText id="correo" value="#{admUsuarios.correo}" required="true" maxlength="120"
+                                 requiredMessage="El correo es obligatorio." pt:type="email"
+                                 validatorMessage="Escribe un correo válido (ejemplo: nombre@oaxaca.tecnm.mx)."
+                                 pt:placeholder="nombre@oaxaca.tecnm.mx" style="width: 100%;">
+                        <f:validateRegex pattern="#{catalogos.regexCorreo}"/>
+                        <p:ajax event="blur" process="@this" listener="#{admUsuarios.verificarCorreo}" update="msgCorreo"/>
+                    </p:inputText>
+                    <small>Con este correo inicia sesión y a él llegan sus datos de acceso.</small>
+                    <p:message id="msgCorreo" for="correo" display="text"/>
+                </div>
+
+                <div class="sg-campo-form">
+                    <p:outputLabel for="nombre" value="Nombre completo"/>
+                    <p:inputText id="nombre" value="#{admUsuarios.nombre}" required="true" maxlength="120"
+                                 requiredMessage="El nombre es obligatorio."
+                                 validatorMessage="El nombre debe tener entre 3 y 120 caracteres y solo letras." style="width: 100%;">
+                        <f:validateLength minimum="3" maximum="120"/>
+                        <f:validateRegex pattern="#{catalogos.regexNombre}"/>
+                        <p:ajax event="blur" process="@this" update="msgNombre"/>
+                    </p:inputText>
+                    <p:message id="msgNombre" for="nombre" display="text"/>
+                </div>
+
+                <div class="sg-campo-form">
+                    <p:outputLabel for="rol" value="Rol"/>
+                    <p:selectOneMenu id="rol" value="#{admUsuarios.rol}" required="true"
+                                     requiredMessage="Selecciona un rol." style="width: 100%;">
+                        <f:selectItem itemLabel="Selecciona…" itemValue="" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="Estudiante / Egresado" itemValue="ESTUDIANTE"/>
+                        <f:selectItem itemLabel="Docente" itemValue="DOCENTE"/>
+                        <f:selectItem itemLabel="Administrador (Vinculación)" itemValue="ADMIN"/>
+                        <p:ajax update="grupoControl" process="@this"/>
+                    </p:selectOneMenu>
+                    <p:message for="rol" display="text"/>
+                </div>
+
+                <h:panelGroup id="grupoControl" layout="block">
+                    <h:panelGroup layout="block" styleClass="sg-campo-form" rendered="#{admUsuarios.esEstudiante}">
+                        <p:outputLabel for="numControl" value="Número de control"/>
+                        <p:inputText id="numControl" value="#{admUsuarios.numControl}" required="true"
+                                     requiredMessage="El número de control es obligatorio para estudiantes."
+                                     maxlength="9" pt:placeholder="8 dígitos, por ejemplo 21160651"
+                                     validatorMessage="El número de control debe tener 8 dígitos (puede iniciar con una letra)."
+                                     style="width: 100%;">
+                            <f:validateRegex pattern="#{catalogos.regexNumControl}"/>
+                            <p:ajax event="blur" process="@this" listener="#{admUsuarios.verificarNumControl}" update="msgControl"/>
+                        </p:inputText>
+                        <p:message id="msgControl" for="numControl" display="text"/>
+                    </h:panelGroup>
+                </h:panelGroup>
+
+                <h:panelGroup id="grupoPassword" layout="block">
+                    <div class="sg-campo-form">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <p:outputLabel for="password" value="Contraseña"/>
+                            <p:commandLink value="Generar contraseña segura" process="@this"
+                                           actionListener="#{admUsuarios.generarPassword}"
+                                           update="grupoPassword" style="font-size: .85rem;"/>
+                        </div>
+                        <p:password id="password" value="#{admUsuarios.password}" required="true"
+                                    requiredMessage="La contraseña es obligatoria."
+                                    redisplay="true" toggleMask="true" feedback="true"
+                                    promptLabel="Escribe la contraseña" weakLabel="Débil"
+                                    goodLabel="Aceptable" strongLabel="Fuerte"
+                                    pt:autocomplete="new-password" style="width: 100%;">
+                            <f:validator validatorId="validadorPassword"/>
+                        </p:password>
+                        <p:message for="password" display="text"/>
+                        <small>#{admUsuarios.politica}</small>
+                        <h:panelGroup layout="block" rendered="#{not empty admUsuarios.passwordGenerada}"
+                                      style="margin-top: 6px; font-size: .85rem;">
+                            Generada: <code style="font-size: .95rem;">#{admUsuarios.passwordGenerada}</code>
+                        </h:panelGroup>
+                    </div>
+
+                    <div class="sg-campo-form">
+                        <p:outputLabel for="confirmar" value="Confirmar contraseña"/>
+                        <p:password id="confirmar" value="#{admUsuarios.confirmar}" required="true"
+                                    requiredMessage="Confirma la contraseña."
+                                    redisplay="true" toggleMask="true" feedback="false"
+                                    pt:autocomplete="new-password" style="width: 100%;"/>
+                        <p:message for="confirmar" display="text"/>
+                    </div>
+                </h:panelGroup>
+
+                <div class="sg-campo-form" style="display: flex; align-items: center; gap: 8px;">
+                    <p:selectBooleanCheckbox id="enviar" value="#{admUsuarios.enviarCorreo}"/>
+                    <p:outputLabel for="enviar" value="Enviar usuario y contraseña por correo"/>
+                </div>
+                <small style="display: block; margin-bottom: 14px;">
+                    La contraseña queda como temporal: al entrar por primera vez se le pedirá cambiarla.
+                </small>
+
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <p:commandButton value="Cancelar" type="button" styleClass="ui-button-flat"
+                                     onclick="PF('dlgNuevo').hide()"/>
+                    <p:commandButton value="Guardar" icon="pi pi-save"
+                                     action="#{admUsuarios.guardar}" process="@form"
+                                     update="@form :formLista:tabla :growl"
+                                     oncomplete="if (!args.validationFailed) PF('dlgNuevo').hide()"/>
+                </div>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,66 @@
+<ui:composition template="/plantillas/plantillaPrincipal.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <ui:define name="title">Proyectos del acervo</ui:define>
+    <ui:define name="content">
+        <div class="sg-titulo-acciones">
+            <div>
+                <h1>Proyectos del acervo</h1>
+                <p class="sg-subtitulo">Corrige, actualiza o elimina cualquier proyecto. Cada cambio queda en la bitácora.</p>
+            </div>
+            <p:linkButton value="Registrar proyecto" outcome="/vista/administracion/proyecto" icon="pi pi-plus"/>
+        </div>
+
+        <h:form id="formLista">
+            <p:dataTable id="tabla" value="#{admProyectos.proyectos}" var="r" filteredValue="#{admProyectos.filtrados}"
+                         widgetVar="tablaProyectos" paginator="true" rows="10" rowsPerPageTemplate="10,25,50"
+                         emptyMessage="No hay proyectos registrados." globalFilterOnly="true" rowKey="#{r.proyecto.idProyecto}">
+                <f:facet name="header">
+                    <div style="display: flex; justify-content: flex-end;">
+                        <p:inputText id="globalFilter" onkeyup="PF('tablaProyectos').filter()" placeholder="Buscar en la tabla…"
+                                     style="width: 260px;"/>
+                    </div>
+                </f:facet>
+
+                <p:column headerText="Proyecto" sortBy="#{r.proyecto.titulo}" filterBy="#{r.proyecto.titulo}"
+                          filterMatchMode="contains">
+                    <h:link outcome="/vista/publico/proyecto" value="#{r.proyecto.titulo}" style="font-weight: 600;">
+                        <f:param name="id" value="#{r.proyecto.idProyecto}"/>
+                    </h:link>
+                    <div class="sg-suave sg-chico">#{r.proyecto.idEmpresa.nombre} · #{r.proyecto.idArea.nombre}</div>
+                </p:column>
+                <p:column headerText="Año" sortBy="#{r.proyecto.anio}" style="width: 80px;">#{r.proyecto.anio}</p:column>
+                <p:column headerText="Registró" sortBy="#{r.proyecto.registradoPor.nombre}" filterBy="#{r.proyecto.registradoPor.nombre}"
+                          filterMatchMode="contains" style="width: 180px;">
+                    #{r.proyecto.registradoPor.nombre}
+                </p:column>
+                <p:column headerText="Confidencialidad" style="width: 140px;">
+                    <p:tag value="#{catalogos.nivel(r.proyecto.nivelConfidencialidad)}"
+                           severity="#{r.proyecto.nivelConfidencialidad eq 'PUBLICO' ? 'success' : (r.proyecto.nivelConfidencialidad eq 'RESTRINGIDO' ? 'warning' : 'danger')}"/>
+                </p:column>
+                <p:column headerText="Calificación" sortBy="#{r.promedio}" style="width: 110px;">
+                    <i class="pi pi-star-fill" style="color: var(--sg-acento);"></i>
+                    #{r.votos gt 0 ? r.promedioTexto : '—'}
+                </p:column>
+                <p:column headerText="Acciones" style="width: 170px; text-align: center;">
+                    <p:linkButton icon="pi pi-pencil" title="Editar" outcome="/vista/administracion/proyecto" styleClass="ui-button-flat">
+                        <f:param name="id" value="#{r.proyecto.idProyecto}"/>
+                    </p:linkButton>
+                    <p:commandButton icon="#{r.proyecto.disponibleContinuacion ? 'pi pi-times-circle' : 'pi pi-replay'}"
+                                     title="#{r.proyecto.disponibleContinuacion ? 'Retirar del banco de continuación' : 'Agregar al banco de continuación'}"
+                                     styleClass="ui-button-flat ui-button-info"
+                                     action="#{admProyectos.alternarContinuacion(r.proyecto)}" process="@this" update="tabla :growl"/>
+                    <p:commandButton icon="pi pi-trash" title="Eliminar" styleClass="ui-button-flat ui-button-danger"
+                                     action="#{admProyectos.eliminar(r.proyecto)}" process="@this" update="tabla :growl">
+                        <p:confirm header="Eliminar proyecto"
+                                   message="Se eliminará «#{r.proyecto.titulo}» con sus autores, archivos y calificaciones. Esta acción no se puede deshacer. ¿Continuar?"
+                                   icon="pi pi-exclamation-triangle"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

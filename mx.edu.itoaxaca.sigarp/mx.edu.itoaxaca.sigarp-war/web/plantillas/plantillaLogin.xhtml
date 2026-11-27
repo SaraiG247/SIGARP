@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--
+    Plantilla de ACCESO: tarjeta centrada sobre fondo azul, sin menú.
+    La usan login.xhtml y cambiar-password.xhtml.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      lang="es">
+    <ui:insert name="metadata"/>
+    <h:head>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><ui:insert name="title">Acceso</ui:insert> · SIGARP</title>
+        <link rel="icon" type="image/svg+xml" href="#{resource['images/isotipo.svg']}"/>
+        <f:facet name="last">
+            <h:outputStylesheet name="css/styles.css"/>
+        </f:facet>
+    </h:head>
+    <h:body>
+        <div class="sg-login-fondo">
+            <div class="sg-login">
+                <h:graphicImage name="images/logo-sigarp.svg" styleClass="sg-logo" alt="SIGARP"/>
+                <ui:insert name="content"/>
+            </div>
+        </div>
+    </h:body>
+</html>

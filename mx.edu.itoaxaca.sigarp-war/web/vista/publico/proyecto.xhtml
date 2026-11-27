@@ -1,0 +1,235 @@
+<ui:composition template="/plantillas/plantillaPublica.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+
+    <ui:param name="seccion" value="explorar"/>
+    <ui:define name="title">#{empty fichaBean.ficha ? 'Proyecto' : fichaBean.ficha.proyecto.titulo}</ui:define>
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="id" value="#{fichaBean.id}"/>
+            <f:viewAction action="#{fichaBean.cargar}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <h:panelGroup layout="block" rendered="#{not empty fichaBean.error}">
+            <section class="sg-seccion">
+                <div class="sg-contenedor">
+                    <div class="sg-tarjeta sg-vacio">
+                        <i class="pi pi-lock"></i>
+                        <h3>No se puede mostrar el proyecto</h3>
+                        <p style="margin-bottom: 20px;">#{fichaBean.error}</p>
+                        <h:link outcome="/vista/acceso/login" styleClass="sg-btn sg-btn-primario" rendered="#{not sesionBean.autenticado}">
+                            <i class="pi pi-sign-in"></i> Iniciar sesión
+                        </h:link>
+                        <h:link outcome="/vista/publico/explorar" styleClass="sg-btn sg-btn-primario" rendered="#{sesionBean.autenticado}">
+                            Volver a explorar
+                        </h:link>
+                    </div>
+                </div>
+            </section>
+        </h:panelGroup>
+
+        <ui:fragment rendered="#{not empty fichaBean.ficha}">
+
+            <div class="sg-encabezado-pagina">
+                <div class="sg-contenedor">
+                    <h:link outcome="/vista/publico/explorar" styleClass="sg-volver-link">
+                        <i class="pi pi-arrow-left"></i> Explorar acervo
+                    </h:link>
+                    <h1>#{fichaBean.ficha.proyecto.titulo}</h1>
+                    <div class="sg-meta">
+                        <span><i class="pi pi-building"></i> #{fichaBean.ficha.proyecto.idEmpresa.nombre}</span>
+                        <span><i class="pi pi-sitemap"></i> #{fichaBean.ficha.proyecto.idArea.nombre}</span>
+                        <span><i class="pi pi-calendar"></i> #{fichaBean.ficha.proyecto.anio}#{empty fichaBean.ficha.proyecto.periodo ? '' : ' · '.concat(fichaBean.ficha.proyecto.periodo)}</span>
+                        <span><i class="pi pi-lock"></i> Consulta #{catalogos.nivel(fichaBean.ficha.proyecto.nivelConfidencialidad).toLowerCase()}</span>
+                        <span class="sg-calificacion">
+                            <i class="pi pi-star-fill"></i>
+                            <h:outputText value="#{fichaBean.ficha.promedioTexto} de 5 (#{fichaBean.ficha.votos} opiniones)" rendered="#{fichaBean.ficha.votos gt 0}"/>
+                            <h:outputText value="Sin calificaciones" rendered="#{fichaBean.ficha.votos eq 0}"/>
+                        </span>
+                    </div>
+                    <div class="sg-acciones" style="margin-top: 16px;">
+                        <a class="sg-btn sg-btn-primario" href="#{request.contextPath}/descargas/ficha?id=#{fichaBean.ficha.proyecto.idProyecto}">
+                            <i class="pi pi-file-pdf"></i> Descargar ficha PDF
+                        </a>
+                        <h:link outcome="#{sesionBean.admin ? '/vista/administracion/proyecto' : '/vista/estudiante/registrar'}"
+                                styleClass="sg-btn sg-btn-secundario" rendered="#{fichaBean.ficha.puedeEditar}">
+                            <f:param name="id" value="#{fichaBean.ficha.proyecto.idProyecto}"/>
+                            <i class="pi pi-pencil"></i> Editar
+                        </h:link>
+                        <h:outputLink value="#{fichaBean.ficha.proyecto.enlaceRepositorio}" styleClass="sg-btn sg-btn-secundario" target="_blank"
+                                      rendered="#{not empty fichaBean.ficha.proyecto.enlaceRepositorio}">
+                            <i class="pi pi-external-link"></i> Repositorio
+                        </h:outputLink>
+                    </div>
+                </div>
+            </div>
+
+            <section class="sg-seccion" style="padding-top: 28px;">
+                <div class="sg-contenedor sg-ficha">
+
+                    <div class="sg-ficha-principal">
+                        <div class="sg-tarjeta">
+                            <h3>Resumen</h3>
+                            <p class="sg-texto-largo">#{fichaBean.ficha.proyecto.resumen}</p>
+                        </div>
+
+                        <h:panelGroup layout="block" styleClass="sg-tarjeta sg-destacado" rendered="#{fichaBean.ficha.proyecto.disponibleContinuacion}">
+                            <h3><i class="pi pi-replay"></i> Disponible para continuación</h3>
+                            <p class="sg-texto-largo">#{fichaBean.ficha.proyecto.propuestaContinuacion}</p>
+                        </h:panelGroup>
+
+                        <div class="sg-tarjeta">
+                            <h3>Expediente</h3>
+                            <h:panelGroup layout="block" rendered="#{empty fichaBean.ficha.proyecto.archivoList}">
+                                <p>Este proyecto no tiene archivos registrados.</p>
+                            </h:panelGroup>
+                            <ui:repeat value="#{fichaBean.ficha.proyecto.archivoList}" var="a">
+                                <div class="sg-archivo">
+                                    <i class="pi #{a.nombreOriginal.toLowerCase().endsWith('.zip') ? 'pi-box' : 'pi-file-pdf'}"></i>
+                                    <div>
+                                        <strong>#{catalogos.tipoArchivo(a.tipo)}</strong>
+                                        <span class="sg-suave">#{a.nombreOriginal}</span>
+                                    </div>
+                                    <h:outputLink value="#{request.contextPath}/descargas/archivo" rendered="#{fichaBean.ficha.puedeDescargar}"
+                                                  styleClass="sg-btn sg-btn-chico">
+                                        <f:param name="id" value="#{a.idArchivo}"/>
+                                        <i class="pi pi-download"></i> Descargar
+                                    </h:outputLink>
+                                </div>
+                            </ui:repeat>
+                            <h:panelGroup layout="block" styleClass="sg-aviso" rendered="#{not fichaBean.ficha.puedeDescargar and not empty fichaBean.ficha.proyecto.archivoList}">
+                                <i class="pi pi-info-circle"></i>
+                                #{not fichaBean.ficha.autenticado ? 'Inicia sesión para descargar los archivos del expediente.'
+                                  : 'La descarga de los archivos está restringida por la confidencialidad del proyecto.'}
+                            </h:panelGroup>
+                        </div>
+
+                        <div class="sg-tarjeta">
+                            <h3>Opiniones</h3>
+                            <h:panelGroup id="opiniones" layout="block">
+                                <h:panelGroup layout="block" rendered="#{empty fichaBean.ficha.opiniones}">
+                                    <p>Aún no hay comentarios publicados.</p>
+                                </h:panelGroup>
+                                <ui:repeat value="#{fichaBean.ficha.opiniones}" var="o">
+                                    <div class="sg-opinion">
+                                        <div class="sg-opinion-cab">
+                                            <strong>#{o.idUsuario.nombre}</strong>
+                                            <span class="sg-estrellas-fijas">
+                                                <ui:repeat value="#{[1,2,3,4,5]}" var="n">
+                                                    <i class="pi #{n le o.estrellas ? 'pi-star-fill' : 'pi-star'}"></i>
+                                                </ui:repeat>
+                                            </span>
+                                            <span class="sg-suave">
+                                                <h:outputText value="#{o.fecha}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/></h:outputText>
+                                            </span>
+                                        </div>
+                                        <p>#{o.comentario}</p>
+                                    </div>
+                                </ui:repeat>
+                            </h:panelGroup>
+
+                            <h:form id="formValorar" rendered="#{fichaBean.ficha.puedeValorar}" styleClass="sg-form-valorar">
+                                <h4>#{empty fichaBean.ficha.miValoracion ? 'Califica este proyecto' : 'Tu calificación'}</h4>
+                                <p:messages for="formValorar" closable="true"/>
+                                <h:panelGroup layout="block" styleClass="sg-aviso" rendered="#{fichaBean.ficha.miValoracion.estado eq 'PENDIENTE'}">
+                                    <i class="pi pi-clock"></i> Tu comentario está en revisión.
+                                </h:panelGroup>
+                                <div class="sg-campo-form">
+                                    <p:outputLabel for="estrellas" value="¿Qué tan útil es como referencia?"/>
+                                    <p:rating id="estrellas" value="#{fichaBean.estrellas}" stars="5" cancel="false"
+                                              required="true" requiredMessage="Elige de 1 a 5 estrellas."/>
+                                    <p:message for="estrellas" display="text"/>
+                                </div>
+                                <div class="sg-campo-form">
+                                    <p:outputLabel for="comentario" value="Comentario (opcional, se publica tras revisión)"/>
+                                    <p:inputTextarea id="comentario" value="#{fichaBean.comentario}" rows="3" maxlength="1000"
+                                                     counter="contador" counterTemplate="{0} caracteres restantes" style="width: 100%;">
+                                        <f:validateLength minimum="10" maximum="1000"/>
+                                    </p:inputTextarea>
+                                    <h:outputText id="contador" styleClass="sg-suave"/>
+                                    <p:message for="comentario" display="text"/>
+                                </div>
+                                <p:commandButton value="#{empty fichaBean.ficha.miValoracion ? 'Enviar calificación' : 'Actualizar calificación'}"
+                                                 icon="pi pi-send" action="#{fichaBean.valorar}"
+                                                 process="@form" update="@form :growl"/>
+                            </h:form>
+
+                            <h:panelGroup layout="block" styleClass="sg-aviso" rendered="#{not fichaBean.ficha.autenticado}">
+                                <i class="pi pi-info-circle"></i> Inicia sesión como estudiante o docente para calificar este proyecto.
+                            </h:panelGroup>
+                        </div>
+                    </div>
+
+                    <aside class="sg-ficha-lateral">
+                        <div class="sg-tarjeta">
+                            <h3>Datos del proyecto</h3>
+                            <dl class="sg-datos">
+                                <dt>Empresa</dt>
+                                <dd>#{fichaBean.ficha.proyecto.idEmpresa.nombre}#{empty fichaBean.ficha.proyecto.idEmpresa.sector ? '' : ' ('.concat(fichaBean.ficha.proyecto.idEmpresa.sector).concat(')')}</dd>
+                                <dt>Área</dt>
+                                <dd>#{fichaBean.ficha.proyecto.idArea.nombre}</dd>
+                                <dt>Docente asesor</dt>
+                                <dd>#{empty fichaBean.ficha.proyecto.idDocenteAsesor ? 'No registrado' : fichaBean.ficha.proyecto.idDocenteAsesor.nombre}</dd>
+                                <dt>Metodología</dt>
+                                <dd>#{empty fichaBean.ficha.proyecto.metodologia ? 'No indicada' : fichaBean.ficha.proyecto.metodologia}</dd>
+                                <dt>Registrado</dt>
+                                <dd><h:outputText value="#{fichaBean.ficha.proyecto.fechaRegistro}"><f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/></h:outputText></dd>
+                            </dl>
+                        </div>
+
+                        <div class="sg-tarjeta">
+                            <h3>Tecnologías</h3>
+                            <div class="sg-chips">
+                                <ui:repeat value="#{fichaBean.ficha.proyecto.tecnologiaList}" var="t">
+                                    <span class="sg-chip sg-chip-tec">#{t.nombre}</span>
+                                </ui:repeat>
+                            </div>
+                            <h:panelGroup layout="block" rendered="#{not empty fichaBean.ficha.proyecto.etiquetaList}">
+                                <h3 style="margin-top: 16px;">Etiquetas</h3>
+                                <div class="sg-chips">
+                                    <ui:repeat value="#{fichaBean.ficha.proyecto.etiquetaList}" var="e">
+                                        <h:link outcome="/vista/publico/explorar" styleClass="sg-chip" value="#{'#'.concat(e.nombre)}">
+                                            <f:param name="etiqueta" value="#{e.idEtiqueta}"/>
+                                        </h:link>
+                                    </ui:repeat>
+                                </div>
+                            </h:panelGroup>
+                        </div>
+
+                        <div class="sg-tarjeta">
+                            <h3>Autores</h3>
+                            <ui:repeat value="#{fichaBean.ficha.proyecto.autorList}" var="a">
+                                <div class="sg-autor">
+                                    <strong>#{a.nombre}</strong>
+                                    <h:panelGroup rendered="#{not empty a.numControl}" styleClass="sg-suave"> · #{a.numControl}</h:panelGroup>
+                                    <h:panelGroup layout="block" rendered="#{a.autorizaContacto and fichaBean.ficha.verContacto}" styleClass="sg-contacto">
+                                        <h:outputLink value="#{fichaBean.mailto(a.correo)}" rendered="#{not empty a.correo}">
+                                            <i class="pi pi-envelope"></i> #{a.correo}
+                                        </h:outputLink>
+                                        <h:panelGroup layout="block" rendered="#{not empty a.telefono}">
+                                            <i class="pi pi-phone"></i> #{a.telefono}
+                                        </h:panelGroup>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block" styleClass="sg-suave sg-chico"
+                                                  rendered="#{a.autorizaContacto and not fichaBean.ficha.verContacto}">
+                                        Inicia sesión para ver sus datos de contacto.
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block" styleClass="sg-suave sg-chico" rendered="#{not a.autorizaContacto}">
+                                        No autorizó compartir sus datos de contacto.
+                                    </h:panelGroup>
+                                </div>
+                            </ui:repeat>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </ui:fragment>
+    </ui:define>
+</ui:composition>
