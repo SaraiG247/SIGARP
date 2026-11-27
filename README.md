@@ -25,7 +25,7 @@ Aplicación web empresarial (EAR) hecha en NetBeans con Java EE y PrimeFaces.
 ## 2\. Descargar el proyecto
 
 ```bash
-git clone https://github.com/SaraiG247/sigarp.git
+git clone https://github.com/SaraiG247/SIGARP.git
 ```
 
 O en GitHub: **Code → Download ZIP** y descomprímelo.
