@@ -82,7 +82,7 @@ public class ProyectoFacade extends AbstractFacade<Proyecto> {
         if (f.getTexto() != null && !f.getTexto().trim().isEmpty()) {
             String[] palabras = f.getTexto().trim().toLowerCase().split("\\s+");
             for (int i = 0; i < palabras.length && i < 6; i++) {
-                String n = "t" + i;
+                String n = "t" + i; 
                 jpql.append(" AND (LOWER(p.titulo) LIKE :").append(n)
                         .append(" OR LOWER(p.resumen) LIKE :").append(n)
                         .append(" OR LOWER(p.metodologia) LIKE :").append(n)
@@ -127,6 +127,11 @@ public class ProyectoFacade extends AbstractFacade<Proyecto> {
         }
         if (f.isSoloContinuacion()) {
             jpql.append(" AND p.disponibleContinuacion = true");
+        }
+                if (f.getExcluirUsuario() != null) {
+            jpql.append(" AND p.registradoPor.idUsuario <> :yo")
+                    .append(" AND NOT EXISTS (SELECT a FROM Autor a WHERE a.idProyecto = p AND a.idUsuario.idUsuario = :yo)");
+            params.put("yo", f.getExcluirUsuario());
         }
         jpql.append(" ORDER BY p.anio DESC, p.titulo");
 

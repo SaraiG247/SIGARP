@@ -71,6 +71,26 @@ public class LnUsuarios {
         Usuario u = usuarioF.buscarPorCorreo(correo.trim().toLowerCase());
         return (u != null && u.getActivo()) ? u : null;
     }
+    
+        /**
+     * Indica si la cuenta existe pero está desactivada. Solo responde true si la
+     * contraseña es correcta, para no revelar a cualquiera qué correos existen.
+     */
+    @PermitAll
+    public boolean cuentaDesactivada(String correo, String password) {
+        if (Validaciones.vacio(correo) || password == null) {
+            return false;
+        }
+        Usuario u = usuarioF.buscarPorCorreo(correo.trim().toLowerCase());
+        if (u == null || u.getActivo()) {
+            return false;
+        }
+        try {
+            return hasher.verify(password.toCharArray(), u.getPasswordHash());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
 
     // ===================== Gestión de usuarios =====================
 

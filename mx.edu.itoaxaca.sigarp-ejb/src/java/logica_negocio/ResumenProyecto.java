@@ -11,6 +11,7 @@ public class ResumenProyecto implements Serializable {
     private Proyecto proyecto;
     private double promedio;
     private long votos;
+    private boolean propio;
 
     public ResumenProyecto() {
     }
@@ -19,6 +20,14 @@ public class ResumenProyecto implements Serializable {
         this.proyecto = proyecto;
         this.promedio = promedio;
         this.votos = votos;
+    }
+    
+    public boolean isPropio() {
+        return propio;
+    }
+
+    public void setPropio(boolean propio) {
+        this.propio = propio;
     }
 
     public String getPromedioTexto() {

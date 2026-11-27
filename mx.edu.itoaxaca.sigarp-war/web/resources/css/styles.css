@@ -472,3 +472,5 @@ a.sg-kpi:hover { border-color: var(--sg-primario); }
 .sg-tooltip-ayuda { max-width: 380px; line-height: 1.45; font-size: .85rem; }
 .sg-tooltip-ayuda ul { margin: 4px 0 6px 0; padding-left: 18px; }
 .sg-tooltip-ayuda strong { display: block; margin-top: 6px; }
+
+.sg-chip-propio { background: #fff4d6; color: #7a5600; font-weight: 600; margin-left: 8px; vertical-align: middle; }

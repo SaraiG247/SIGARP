@@ -165,7 +165,15 @@
                                       converter="jakarta.faces.Integer" style="width: 100%;">
                     <f:selectItems value="#{catalogos.tecnologias}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idTecnologia}"/>
                 </p:selectCheckboxMenu>
-                <small>¿Falta una tecnología? Pídele a la Oficina de Vinculación que la agregue al catálogo.</small>
+                <h:panelGroup rendered="#{not sesionBean.admin}">
+                    <small>¿Falta una tecnología? Pídele a la Oficina de Vinculación que la agregue al catálogo.</small>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{sesionBean.admin}">
+                    <small>¿Falta una tecnología?
+                        <h:link outcome="/vista/administracion/catalogos" value="Agrégala en Catálogos" target="_blank"/>
+                        y después recarga esta página.
+                    </small>
+                </h:panelGroup>
                 <p:message for="tecnologias" display="text"/>
             </div>
 

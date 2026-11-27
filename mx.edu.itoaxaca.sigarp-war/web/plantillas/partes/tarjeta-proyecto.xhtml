@@ -6,9 +6,14 @@
                 xmlns:p="primefaces">
     <article class="sg-resultado">
         <div class="sg-resultado-cab">
-            <h:link outcome="/vista/publico/proyecto" styleClass="sg-resultado-titulo" value="#{r.proyecto.titulo}">
-                <f:param name="id" value="#{r.proyecto.idProyecto}"/>
-            </h:link>
+            <div>
+                <h:link outcome="/vista/publico/proyecto" styleClass="sg-resultado-titulo" value="#{r.proyecto.titulo}">
+                    <f:param name="id" value="#{r.proyecto.idProyecto}"/>
+                </h:link>
+                <h:panelGroup rendered="#{r.propio}" styleClass="sg-chip sg-chip-propio">
+                    <i class="pi pi-user"></i> Tu proyecto
+                </h:panelGroup>
+            </div>
             <span class="sg-calificacion" title="Calificación promedio">
                 <i class="pi pi-star-fill"></i>
                 <h:outputText value="#{r.votos gt 0 ? r.promedioTexto : 'Sin calificar'}"/>

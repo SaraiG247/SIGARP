@@ -81,6 +81,11 @@
                                     <f:selectItems value="#{catalogos.etiquetas}" var="x" itemLabel="#{x.nombre}" itemValue="#{x.idEtiqueta}"/>
                                 </p:selectCheckboxMenu>
                             </div>
+                            <h:panelGroup layout="block" styleClass="sg-campo" rendered="#{sesionBean.estudiante}"
+                                          style="display: flex; align-items: center; gap: 8px;">
+                                <p:selectBooleanCheckbox id="ocultarPropios" value="#{busquedaBean.filtro.ocultarPropios}"/>
+                                <p:outputLabel for="ocultarPropios" value="Ocultar mis proyectos" style="margin: 0;"/>
+                            </h:panelGroup>
                             <p:commandButton value="Buscar" icon="pi pi-search" action="#{busquedaBean.buscar}"
                                              process="@form" update="@form :growl" style="width: 100%;"/>
                             <p:commandButton value="Limpiar filtros" icon="pi pi-times" action="#{busquedaBean.limpiar}"

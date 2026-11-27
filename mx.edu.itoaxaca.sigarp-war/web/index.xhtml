@@ -39,22 +39,6 @@
             </div>
         </section>
 
-        <h:panelGroup layout="block" rendered="#{not empty acervoPublico.recientes}">
-            <section class="sg-seccion sg-seccion-blanca">
-                <div class="sg-contenedor">
-                    <h2>Agregados recientemente</h2>
-                    <p class="sg-subtitulo">Los últimos proyectos que se sumaron al acervo.</p>
-                    <div class="sg-grid-2">
-                        <ui:repeat value="#{acervoPublico.recientes}" var="r">
-                            <ui:include src="/plantillas/partes/tarjeta-proyecto.xhtml">
-                                <ui:param name="r" value="#{r}"/>
-                            </ui:include>
-                        </ui:repeat>
-                    </div>
-                </div>
-            </section>
-        </h:panelGroup>
-
         <!-- ===== ¿Para quién es? ===== -->
         <section class="sg-seccion">
             <div class="sg-contenedor">

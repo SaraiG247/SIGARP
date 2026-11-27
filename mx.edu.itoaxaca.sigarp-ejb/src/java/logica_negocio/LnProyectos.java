@@ -95,11 +95,16 @@ public class LnProyectos {
 
     /** Búsqueda con filtros. Quien no ha iniciado sesión solo ve proyectos públicos. */
     @PermitAll
-    public List<ResumenProyecto> buscar(FiltroProyecto filtro) {
+        public List<ResumenProyecto> buscar(FiltroProyecto filtro) {
         filtro.setSoloPublicos(!autenticado());
+        Usuario yo = ctx.isCallerInRole(Roles.ESTUDIANTE) || ctx.isCallerInRole(Roles.DOCENTE) ? usuarioActual() : null;
+        boolean ocultar = yo != null && ctx.isCallerInRole(Roles.ESTUDIANTE) && filtro.isOcultarPropios();
+        filtro.setExcluirUsuario(ocultar ? yo.getIdUsuario() : null);
         List<ResumenProyecto> r = new ArrayList<>();
         for (Proyecto p : proyectoF.buscar(filtro)) {
-            r.add(resumen(p));
+            ResumenProyecto rp = resumen(p);
+            rp.setPropio(yo != null && esPropio(p, yo));
+            r.add(rp);
         }
         return r;
     }
@@ -619,6 +624,15 @@ public class LnProyectos {
             return false;
         }
         return proyectoF.esAutorORegistrante(p.getIdProyecto(), usuarioActual());
+    }
+    
+        /** Autores, quien lo registró y su docente asesor no califican su propio proyecto. */
+    public boolean esPropio(Proyecto p, Usuario u) {
+        if (proyectoF.esAutorORegistrante(p.getIdProyecto(), u)) {
+            return true;
+        }
+        Docente asesor = p.getIdDocenteAsesor();
+        return asesor != null && asesor.getIdUsuario() != null && asesor.getIdUsuario().equals(u);
     }
 
     private boolean puedeEditar(Proyecto p) {

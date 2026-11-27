@@ -6,9 +6,16 @@
             <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/plantillas/partes/formulario-proyecto.xhtml</file>
             <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/src/java/controlador/SesionBean.java</file>
             <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/plantillas/partes/menu-panel.xhtml</file>
-            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/resources/css/styles.css</file>
             <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/src/java/controlador/RegistroProyecto.java</file>
             <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/vista/estudiante/registrar.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/vista/estudiante/mis-proyectos.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/vista/publico/explorar.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/plantillas/partes/tarjeta-proyecto.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/resources/css/styles.css</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/vista/estudiante/inicio.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/vista/docente/inicio.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/web/index.xhtml</file>
+            <file>file:/C:/Users/Sarai/OneDrive/Documentos/NetBeansProjects/mx.edu.itoaxaca.sigarp/mx.edu.itoaxaca.sigarp-war/src/java/controlador/LoginBean.java</file>
         </group>
     </open-files>
 </project-private>

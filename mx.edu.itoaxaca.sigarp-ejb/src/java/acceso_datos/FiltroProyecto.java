@@ -18,6 +18,8 @@ public class FiltroProyecto implements Serializable {
     private List<Integer> idsEtiquetas = new ArrayList<>();
     private boolean soloPublicos;
     private boolean soloContinuacion;
+    private boolean ocultarPropios = true;
+    private Integer excluirUsuario;
 
     public String getTexto() {
         return texto;
@@ -89,5 +91,21 @@ public class FiltroProyecto implements Serializable {
 
     public void setSoloContinuacion(boolean soloContinuacion) {
         this.soloContinuacion = soloContinuacion;
+    }
+    
+    public boolean isOcultarPropios() {
+        return ocultarPropios;
+    }
+
+    public void setOcultarPropios(boolean ocultarPropios) {
+        this.ocultarPropios = ocultarPropios;
+    }
+
+    public Integer getExcluirUsuario() {
+        return excluirUsuario;
+    }
+
+    public void setExcluirUsuario(Integer excluirUsuario) {
+        this.excluirUsuario = excluirUsuario;
     }
 }

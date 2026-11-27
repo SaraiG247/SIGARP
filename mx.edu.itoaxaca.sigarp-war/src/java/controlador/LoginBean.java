@@ -14,6 +14,8 @@ import jakarta.security.enterprise.credential.UsernamePasswordCredential;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import jakarta.ejb.EJB;
+import logica_negocio.LnUsuarios;
 
 /**
  * Control de la página login.xhtml.
@@ -32,6 +34,8 @@ public class LoginBean {
 
     @Inject
     private ExternalContext externalContext;
+    @EJB
+    private LnUsuarios lnUsuarios;
 
     private String correo;
     private String password;
@@ -57,11 +61,14 @@ public class LoginBean {
                 // Entró directo al login: lo mandamos al enrutador por rol.
                 externalContext.redirect(externalContext.getRequestContextPath() + "/vista/acceso/panel.xhtml");
                 break;
-            default:
-                // SEND_FAILURE / NOT_DONE: mensaje genérico (no revelar si el correo existe)
+                        default:
+                // Si la contraseña es correcta pero la cuenta está desactivada, se dice así;
+                // en cualquier otro caso, mensaje genérico (no revelar si el correo existe).
+                String mensaje = lnUsuarios.cuentaDesactivada(correo, password)
+                        ? "Tu cuenta está desactivada. Comunícate con la Oficina de Vinculación para reactivarla."
+                        : "Correo o contraseña incorrectos.";
                 password = null;
-                facesContext.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                        "Correo o contraseña incorrectos.", null));
+                facesContext.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, mensaje, null));
                 break;
         }
     }
