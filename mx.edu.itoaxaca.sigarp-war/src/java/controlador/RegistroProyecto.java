@@ -19,6 +19,7 @@ import logica_negocio.FormProyecto;
 import logica_negocio.LnProyectos;
 import logica_negocio.NegocioException;
 import logica_negocio.Validaciones;
+import modelo.Autor;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.file.UploadedFile;
 
@@ -109,6 +110,24 @@ public class RegistroProyecto implements Serializable {
         for (AutorForm a : form.getAutores()) {
             if (!nc.isEmpty() && nc.equalsIgnoreCase(a.getNumControl())) {
                 Mensajes.errorEn(base + "autorControl", "Ese número de control ya está en la lista de autores.");
+                ok = false;
+            }
+            if (nombre.equalsIgnoreCase(Validaciones.limpiar(a.getNombre()))) {
+                Mensajes.errorEn(base + "autorNombre", "«" + nombre + "» ya está en la lista de autores.");
+                ok = false;
+            }
+        }
+        if (ok) {
+            Autor registrado = lnProyectos.buscarAutorRegistrado(nombre,
+                    nc.isEmpty() ? null : nc, form.getIdProyecto());
+            if (registrado != null) {
+                if (nc.equalsIgnoreCase(registrado.getNumControl())) {
+                    Mensajes.errorEn(base + "autorControl",
+                            "Ese número de control ya está registrado como autor en otro proyecto.");
+                } else {
+                    Mensajes.errorEn(base + "autorNombre",
+                            "«" + nombre + "» ya está registrado como autor en otro proyecto.");
+                }
                 ok = false;
             }
         }

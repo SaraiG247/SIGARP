@@ -10,6 +10,7 @@ import acceso_datos.TecnologiaFacade;
 import acceso_datos.UsuarioFacade;
 import acceso_datos.ValoracionFacade;
 import acceso_datos.ArchivoFacade;
+import acceso_datos.AutorFacade;
 import jakarta.annotation.Resource;
 import jakarta.annotation.security.DeclareRoles;
 import jakarta.annotation.security.PermitAll;
@@ -81,6 +82,9 @@ public class LnProyectos {
 
     @EJB
     private ArchivoFacade archivoF;
+
+    @EJB
+    private AutorFacade autorF;
 
     @EJB
     private LnCatalogos lnCatalogos;
@@ -247,6 +251,20 @@ public class LnProyectos {
         return f;
     }
 
+    /**
+     * Primer autor ya registrado en la tabla autor con ese nombre o número de
+     * control, excluyendo los autores del proyecto que se está editando.
+     * Devuelve null si la persona aún no está dada de alta como autora.
+     */
+    @RolesAllowed({Roles.ADMIN, Roles.ESTUDIANTE})
+    public Autor buscarAutorRegistrado(String nombre, String numControl, Integer idProyecto) {
+        if (Validaciones.vacio(nombre)) {
+            return null;
+        }
+        return autorF.buscarDuplicado(Validaciones.limpiar(nombre),
+                Validaciones.limpiar(numControl).toUpperCase(), idProyecto);
+    }
+
     /** Valida y guarda el proyecto con sus autores, tecnologías, etiquetas y archivos. */
     @RolesAllowed({Roles.ADMIN, Roles.ESTUDIANTE})
     public Integer guardar(FormProyecto f) {
@@ -380,10 +398,22 @@ public class LnProyectos {
         }
         List<Autor> autores = new ArrayList<>();
         Set<String> controles = new HashSet<>();
+        Set<String> nombres = new HashSet<>();
         for (AutorForm af : f.getAutores()) {
             validarAutor(af);
             if (af.getNumControl() != null && !controles.add(af.getNumControl())) {
                 throw new NegocioException("El número de control " + af.getNumControl() + " está repetido en los autores.");
+            }
+            if (!nombres.add(af.getNombre().toLowerCase(Locale.ROOT))) {
+                throw new NegocioException("El autor «" + af.getNombre() + "» está repetido.");
+            }
+            Autor registrado = autorF.buscarDuplicado(af.getNombre(), af.getNumControl(), f.getIdProyecto());
+            if (registrado != null) {
+                String dato = af.getNumControl() != null && registrado.getNumControl() != null
+                        && registrado.getNumControl().equalsIgnoreCase(af.getNumControl())
+                        ? "el número de control " + af.getNumControl()
+                        : "el nombre «" + af.getNombre() + "»";
+                throw new NegocioException("Ya existe un autor registrado con " + dato + " en otro proyecto.");
             }
             Autor a = af.getIdAutor() != null && existentes.containsKey(af.getIdAutor())
                     ? existentes.get(af.getIdAutor()) : new Autor();
